@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حاسبة البلوت</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="البلوت">
+<meta name="description" content="Baloot score calculator in Arabic, like the Lana w Lahum app. Pick four players for two teams, enter each hand's points until one team reaches 152 and wins the game; a tie over 152 goes to the higher last hand or the buyer. Save the finished game to the shared record, undo the last hand. Past games can be recorded with just the final score and date. A second tab ranks players with an Elo-style rating, wins, losses, win rate and recent form. Green card-table scoreboard with gold accents, made for phones.">
+<meta name="theme-color" content="#0f5a43">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f5,#0b1512);--card:light-dark(#fff,#13231e);--ink:light-dark(#15201c,#eef3f0);--mute:light-dark(#5d6b65,#9fb1a9);
+--line:light-dark(#dfe5e1,#24372f);--felt:#0f5a43;--felt2:#0a4434;--gold:#e9b949;--us:#0f8a5f;--them:#c0354b;--soft:light-dark(#eef2ef,#1a2c26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.num,button{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif}
+button{font-size:16px;border:0;border-radius:14px;min-height:48px;padding:0 18px;cursor:pointer;color:inherit;background:var(--soft);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--gold);color:#2a1d00}
+.ghost{background:transparent;border:1.5px solid var(--line)}
+input{font:inherit;font-size:16px;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:14px;min-height:48px;padding:0 14px;width:100%}
+header{background:var(--felt);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:22px;flex:1;line-height:1.1}
+#sync{font-size:13px;opacity:.85;display:flex;align-items:center;gap:6px}
+#sync i{width:8px;height:8px;border-radius:50%;background:#aaa;display:inline-block}
+#sync.on i{background:#5ee0a0}#sync.off i{background:var(--gold)}
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 24px)}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 12px}
+.muted{color:var(--mute);font-size:14px}
+/* setup */
+.teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.team h3{margin:0 0 8px;font-size:15px;font-family:"Readex Pro",sans-serif}
+.team.us h3{color:var(--us)}.team.them h3{color:var(--them)}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-bottom:8px;background:var(--soft);border:2px dashed var(--line);font-weight:600;text-align:start;padding:0 12px}
+.slot.act{border:2px solid var(--gold)}
+.slot.full{border-style:solid;border-color:transparent}
+.slot.full.us{background:color-mix(in srgb,var(--us) 16%,var(--card))}
+.slot.full.them{background:color-mix(in srgb,var(--them) 16%,var(--card))}
+.slot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot b{font-size:20px;opacity:.6;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:44px;border-radius:999px;padding:0 16px;background:var(--soft);border:1.5px solid var(--line)}
+.addrow{display:flex;gap:8px}.addrow button{flex:none}
+.live{display:flex;align-items:center;gap:10px;width:100%;text-align:start;margin-bottom:8px;background:color-mix(in srgb,var(--gold) 18%,var(--card));padding:10px 14px;min-height:60px}
+.live .t{flex:1;line-height:1.35}.live .s{font-size:20px}
+.past{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.past:first-of-type{border-top:0}
+.w{color:var(--us);font-weight:600}
+/* game */
+.board{background:linear-gradient(160deg,var(--felt),var(--felt2));color:#fff;border-radius:24px;padding:18px 16px;margin-bottom:14px;position:relative;overflow:hidden}
+.board::after{content:"♠ ♥ ♣ ♦";position:absolute;inset-inline-start:-8px;bottom:-26px;font-size:84px;opacity:.07;letter-spacing:8px;pointer-events:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;position:relative;z-index:1}
+.col .lbl{font-family:"Readex Pro";font-weight:700;font-size:20px}
+.col .names{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col .tot{font-family:"Readex Pro";font-size:64px;font-weight:700;line-height:1;margin:10px 0 8px}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--gold);transition:width .3s}
+.col .need{font-size:13px;opacity:.85;margin-top:6px}
+.col.lead .tot{color:var(--gold)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.entry label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.entry .us{color:var(--us)}.entry .them{color:var(--them)}
+.entry input{font-family:"Readex Pro";font-size:28px;text-align:center;min-height:64px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quick button{min-height:36px;padding:0 10px;font-size:14px;border-radius:10px;flex:1}
+.acts{display:flex;gap:10px;margin-top:12px}.acts .pri{flex:1;font-size:18px;min-height:56px}
+.hands{width:100%;border-collapse:collapse;font-family:"Readex Pro";text-align:center}
+.hands th{font-size:13px;color:var(--mute);font-weight:400;padding:4px}
+.hands td{padding:8px 4px;border-top:1px solid var(--line);font-size:18px}
+.hands td small{display:block;font-size:12px;color:var(--mute)}
+.hands td.n{color:var(--mute);font-size:14px;width:40px}
+.win{text-align:center;background:var(--gold);color:#2a1d00;border-radius:20px;padding:18px;margin-bottom:14px}
+.win h2{font-size:28px;margin:0 0 4px}
+.win .acts button{background:#2a1d00;color:var(--gold)}
+.win .acts .ghost{background:transparent;color:#2a1d00;border-color:#2a1d0055}
+.top{display:flex;gap:8px;margin-bottom:12px}.top button{min-height:44px;font-size:15px}
+#toast{position:fixed;inset-inline:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;text-align:center;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:none}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:20px;max-width:340px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog p{margin:0 0 16px;font-size:17px}
+dialog .acts{margin:0}dialog .acts button{flex:1}
+.danger{background:var(--them);color:#fff}
+nav{display:flex;gap:6px;background:var(--felt);padding:0 16px 12px}
+nav button{flex:1;min-height:44px;background:rgba(255,255,255,.12);color:#fff;border-radius:12px}
+nav button.on{background:var(--gold);color:#2a1d00}
+.rk{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rk:first-child{border-top:0}
+.rk .pos{font-family:"Readex Pro";font-size:20px;font-weight:700;color:var(--mute);text-align:center}
+.rk.top .pos{color:var(--gold)}
+.rk .nm{font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .st{grid-column:2;font-size:13px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rk .rt{grid-row:1/3;grid-column:3;font-family:"Readex Pro";font-size:24px;font-weight:700;text-align:center;line-height:1.1}
+.rk .rt small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.up{color:var(--us)}.dn{color:var(--them)}
+.form{display:inline-flex;gap:3px}.form i{width:9px;height:9px;border-radius:50%;background:var(--them)}.form i.w{background:var(--us)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-bottom:14px}
+.podium div{background:linear-gradient(160deg,var(--felt),var(--felt2));color:#fff;border-radius:18px;padding:14px 8px;text-align:center}
+.podium b{display:block;font-family:"Readex Pro";font-size:28px;color:var(--gold);line-height:1}
+.podium span{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}
+.podium small{opacity:.8}
+.podium .p1{padding-block:24px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.mode{display:flex;gap:6px;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:12px}
+.mode button{flex:1;min-height:40px;background:transparent;font-size:15px}
+.mode button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#pastForm label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+#pastForm .entry{margin-top:10px}
+#pastForm select{font:inherit;font-size:16px;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:14px;min-height:48px;padding:0 12px;width:100%}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>حاسبة البلوت</h1><div id="sync"><i></i><span>جاري الاتصال</span></div></header>
+<nav><button id="tabPlay" class="on">الصكة</button><button id="tabRank">التصنيف</button></nav>
+<main>
+
+<section id="home">
+  <div id="liveBox"></div>
+  <div class="card">
+    <div class="mode"><button type="button" id="mNew" class="on">صكة جديدة</button><button type="button" id="mPast">صكة سابقة</button></div>
+    <p class="muted" id="hint">اختر خانة، بعدين اضغط على اسم اللاعب.</p>
+    <div class="teams">
+      <div class="team us"><h3>لنا</h3><div id="slotsUs"></div></div>
+      <div class="team them"><h3>لهم</h3><div id="slotsThem"></div></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <form class="addrow" id="addForm">
+      <input id="newName" placeholder="اسم لاعب جديد" maxlength="24" autocomplete="off">
+      <button type="submit">أضف</button>
+    </form>
+    <div id="pastForm" hidden>
+      <label for="pDate">تاريخ الصكة</label><input type="date" id="pDate">
+      <div class="entry">
+        <div><label class="us" for="pUs">النتيجة النهائية لنا</label><input id="pUs" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off"></div>
+        <div><label class="them" for="pThem">النتيجة النهائية لهم</label><input id="pThem" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off"></div>
+      </div>
+      <div id="pWinRow" hidden style="margin-top:10px"><label for="pWin">تعادلوا، مين فاز؟</label><select id="pWin"><option value="us">لنا</option><option value="them">لهم</option></select></div>
+    </div>
+    <div class="acts"><button class="pri" id="startBtn" disabled>ابدأ الصكة</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
+  </div>
+  <div class="card" id="pastBox" hidden><h2>آخر الصكات</h2><div id="pastList"></div></div>
+</section>
+
+<section id="game" hidden>
+  <div class="top">
+    <button class="ghost" id="backBtn">→ الرئيسية</button>
+    <span style="flex:1"></span>
+    <button class="ghost" id="cancelBtn">إلغاء الصكة</button>
+  </div>
+  <div class="board"><div class="cols" id="cols"></div></div>
+  <div id="winBox"></div>
+  <form class="card" id="handForm">
+    <div class="entry">
+      <div><label class="us" for="inUs">لنا</label><input id="inUs" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off">
+        <div class="quick" data-t="inUs"></div></div>
+      <div><label class="them" for="inThem">لهم</label><input id="inThem" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off">
+        <div class="quick" data-t="inThem"></div></div>
+    </div>
+    <div class="acts">
+      <button type="submit" class="pri" id="addHand">سجّل اللعبة</button>
+      <button type="button" class="ghost" id="undoBtn">تراجع</button>
+    </div>
+  </form>
+  <div class="card" id="handsCard" hidden><table class="hands"><thead><tr><th>لنا</th><th>#</th><th>لهم</th></tr></thead><tbody id="handsBody"></tbody></table></div>
+</section>
+
+<section id="rank" hidden>
+  <div class="podium" id="podium"></div>
+  <div class="card"><h2>تصنيف اللاعبين</h2><div id="rankList"></div><p class="muted" id="rankEmpty" hidden>ما فيه صكات محفوظة للحين. أول ما تحفظون صكة يطلع التصنيف هنا.</p></div>
+  <div class="card" id="newbies" hidden><h2>يحتاجون صكات أكثر</h2><p class="muted">ينضافون للتصنيف بعد ٣ صكات.</p><div id="newList"></div></div>
+  <details class="card"><summary>كيف ينحسب التصنيف؟</summary>
+  <p>كل لاعب يبدأ بـ <b>1000</b> نقطة. بعد كل صكة محفوظة، الفريق الفايز ياخذ نقاط من الفريق الخسران.</p>
+  <p>عدد النقاط يعتمد على قوة الخصم: إذا فزت على فريق أقوى منك تاخذ نقاط أكثر (لين 32)، وإذا فزت على فريق أضعف تاخذ أقل. نفس الشي في الخسارة.</p>
+  <p>قوة الفريق = متوسط نقاط اللاعبين الاثنين، وكل لاعب في الفريق ياخذ نفس التغيير. اللاعب ما يدخل الترتيب إلا بعد ٣ صكات.</p></details>
+</section>
+</main>
+<div id="toast"></div>
+<dialog id="dlg"><p id="dlgMsg"></p><div class="acts"><button class="danger" id="dlgYes">نعم</button><button class="ghost" id="dlgNo">لا</button></div></dialog>
+
+<script>
+{
+const GOAL=152, LS="baloot.v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const players=new Map(), games=new Map();
+let db=null, view="home", cur=null, active=0;
+const slots=[null,null,null,null];
+
+/* ---------- local cache ---------- */
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||"{}");(d.players||[]).forEach(p=>players.set(p.id,p));(d.games||[]).forEach(g=>games.set(g.id,g));cur=d.cur||null}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({players:[...players.values()],games:[...games.values()].slice(-60),cur}))}catch(e){}}
+
+/* ---------- toast & confirm ---------- */
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2400)}
+function ask(msg){return new Promise(r=>{const d=$("dlg");$("dlgMsg").textContent=msg;const done=v=>{d.close();$("dlgYes").onclick=$("dlgNo").onclick=null;r(v)};$("dlgYes").onclick=()=>done(true);$("dlgNo").onclick=()=>done(false);d.showModal()})}
+
+/* ---------- sync ---------- */
+function setSync(s){const e=$("sync");e.className=s;e.querySelector("span").textContent={on:"متزامن",off:"غير متصل",wait:"جاري الاتصال"}[s]||s}
+/* ---------- Supabase sync (REST + polling) ---------- */
+const SUPA_URL="https://rizxnhexfenblwcbrnwm.supabase.co", SUPA_KEY="sb_publishable_Yy-jHcHM8vYNFzs-c-l3Pw__mpoZ_t5";
+const H={"apikey":SUPA_KEY,"Content-Type":"application/json"};if(!SUPA_KEY.startsWith("sb_"))H.Authorization="Bearer "+SUPA_KEY;
+const ready=SUPA_URL.startsWith("https://");db=ready;
+let pending=0,polling=false;
+async function api(path,opt={}){const r=await fetch(SUPA_URL+"/rest/v1/"+path,{...opt,headers:{...H,...(opt.headers||{})}});if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json().catch(()=>null)}
+const q={};
+function write(path,data){saveLocal();if(!ready)return;const[col,id]=path.split("/");pending++;
+  q[path]=(q[path]||Promise.resolve()).then(()=>api("docs?on_conflict=col,id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({col,id,data,updated_at:new Date().toISOString()})}))
+    .catch(()=>{toast("ما انحفظ، تأكد من النت");setSync("off")}).finally(()=>{pending--;poll()})}
+function del(path){saveLocal();if(!ready)return;const[col,id]=path.split("/");pending++;
+  q[path]=(q[path]||Promise.resolve()).then(()=>api("docs?col=eq."+encodeURIComponent(col)+"&id=eq."+encodeURIComponent(id),{method:"DELETE"}))
+    .catch(()=>toast("ما انحذف، تأكد من النت")).finally(()=>{pending--;poll()})}
+async function poll(){if(!ready||polling||pending)return;polling=true;
+  try{const rows=await api("docs?select=col,id,data");if(pending)return;
+    players.clear();games.clear();
+    (rows||[]).forEach(r=>{if(r.col==="players")players.set(r.id,{id:r.id,...r.data});else if(r.col==="games")games.set(r.id,{id:r.id,...r.data})});
+    setSync("on");saveLocal();render()}
+  catch(e){setSync("off")}finally{polling=false}}
+function connect(){if(!ready){setSync("off");return}poll();setInterval(()=>{if(!document.hidden)poll()},4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()})}
+
+/* ---------- helpers ---------- */
+const pname=id=>players.get(id)?.name||"؟";
+const tnames=ids=>(ids||[]).map(pname).join(" و ");
+function totals(g){let a=0,b=0;(g.hands||[]).forEach(h=>{a+=h.a;b+=h.b});return[a,b]}
+function judge(g){const[a,b]=totals(g);g.ta=a;g.tb=b;g.status="live";g.winner=null;g.tie=false;
+  if(Math.max(a,b)<GOAL)return;
+  if(a!==b){g.status="done";g.winner=a>b?"us":"them";return}
+  const l=g.hands[g.hands.length-1];g.tie=true; // tie over 152: higher last hand wins, else the buyer
+  if(l.a!==l.b){g.status="done";g.winner=l.a>l.b?"us":"them"}
+  else if(l.buyer){g.status="done";g.winner=l.buyer}
+  else g.status="tie"}
+function when(g){return g.playedAt||g.savedAt||g.updatedAt||0}
+function fmtDate(ms){try{return new Date(ms).toLocaleDateString("ar",{weekday:"short",day:"numeric",month:"short"})}catch(e){return""}}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const taken=new Set(slots.filter(Boolean));
+  const slotHtml=i=>{const id=slots[i],cls=(i<2?"us":"them")+(id?" full":"")+(i===active?" act":"");
+    return `<button type="button" class="slot ${cls}" data-s="${i}"><span>${id?esc(pname(id)):"لاعب "+(i%2+1)}</span>${id?"<b>×</b>":""}</button>`};
+  $("slotsUs").innerHTML=slotHtml(0)+slotHtml(1);$("slotsThem").innerHTML=slotHtml(2)+slotHtml(3);
+  const list=[...players.values()].sort((x,y)=>(y.used||0)-(x.used||0)||x.name.localeCompare(y.name,"ar"));
+  $("chips").innerHTML=list.length?list.map(p=>`<button type="button" class="chip" data-p="${esc(p.id)}" ${taken.has(p.id)?"disabled":""}>${esc(p.name)}</button>`).join(""):`<span class="muted">ما فيه لاعبين محفوظين للحين. اكتب أول اسم تحت.</span>`;
+  $("startBtn").disabled=$("pastSave").disabled=slots.some(s=>!s);
+  const all=[...games.values()].sort((x,y)=>when(y)-when(x));
+  const live=all.filter(g=>!g.saved);
+  $("liveBox").innerHTML=live.map(g=>`<button class="live" data-g="${esc(g.id)}"><span class="t"><b>${g.status==="done"?"خلصت، بانتظار الحفظ":"صكة شغالة"}</b><br><span class="muted">${esc(tnames(g.us))} ضد ${esc(tnames(g.them))}</span></span><span class="s num">${g.ta||0} - ${g.tb||0}</span></button>`).join("");
+  const done=all.filter(g=>g.status==="done"&&g.saved).slice(0,6);
+  $("pastBox").hidden=!done.length;
+  $("pastList").innerHTML=done.map(g=>{const w=g.winner==="us";return `<div class="past"><span><span class="${w?"w":""}">${esc(tnames(g.us))}</span> ضد <span class="${w?"":"w"}">${esc(tnames(g.them))}</span></span><span class="num">${g.ta}-${g.tb}<br><small class="muted">${esc(fmtDate(when(g)))}</small></span></div>`}).join("");
+}
+$("slotsUs").parentNode.parentNode.addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b)return;const i=+b.dataset.s;if(slots[i]&&active===i)slots[i]=null;active=i;render()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;pick(b.dataset.p)});
+function pick(pid){slots[active]=pid;const nx=slots.findIndex(s=>!s);active=nx<0?active:nx;render()}
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const n=$("newName").value.trim().replace(/\s+/g," ");if(!n)return;
+  const ex=[...players.values()].find(p=>p.name.toLowerCase()===n.toLowerCase());
+  if(ex){$("newName").value="";if(!slots.includes(ex.id))pick(ex.id);toast("الاسم موجود، اخترناه لك");return}
+  const p={id:uid(),name:n,createdAt:Date.now(),used:0};players.set(p.id,p);write("players/"+p.id,{name:p.name,createdAt:p.createdAt,used:0});
+  $("newName").value="";pick(p.id);toast("انحفظ "+n)});
+$("startBtn").addEventListener("click",()=>{if(slots.some(s=>!s))return;
+  const g={id:uid(),us:slots.slice(0,2),them:slots.slice(2),hands:[],status:"live",winner:null,ta:0,tb:0,createdAt:Date.now(),updatedAt:Date.now()};
+  bump();saveGame(g);open(g.id)});
+function bump(){slots.forEach(pid=>{const p=players.get(pid);if(p){p.used=(p.used||0)+1;write("players/"+pid,{name:p.name,createdAt:p.createdAt||Date.now(),used:p.used})}})}
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function setMode(past){$("mNew").classList.toggle("on",!past);$("mPast").classList.toggle("on",past);$("pastForm").hidden=!past;$("startBtn").hidden=past;$("pastSave").hidden=!past;
+  if(past&&!$("pDate").value){$("pDate").value=today()}$("pDate").max=today()}
+$("mNew").addEventListener("click",()=>setMode(false));$("mPast").addEventListener("click",()=>setMode(true));
+const tieChk=()=>{const a=num($("pUs").value),b=num($("pThem").value);$("pWinRow").hidden=!(a&&a===b)};
+$("pUs").addEventListener("input",tieChk);$("pThem").addEventListener("input",tieChk);
+$("pastSave").addEventListener("click",()=>{if(slots.some(s=>!s))return;
+  const a=num($("pUs").value),b=num($("pThem").value),dv=$("pDate").value;
+  if(!dv){toast("اختر التاريخ");return}
+  const[y,m,d]=dv.split("-").map(Number),at=new Date(y,m-1,d,12).getTime();
+  if(at>Date.now()+864e5){toast("التاريخ في المستقبل");return}
+  if(Math.max(a,b)<GOAL){toast("لازم فريق يوصل "+GOAL+" على الأقل");return}
+  const winner=a===b?$("pWin").value:(a>b?"us":"them");
+  const g={id:uid(),us:slots.slice(0,2),them:slots.slice(2),hands:[],past:true,status:"done",winner,ta:a,tb:b,saved:true,playedAt:at,savedAt:Date.now(),createdAt:Date.now(),updatedAt:Date.now()};
+  bump();saveGame(g);slots.fill(null);active=0;$("pUs").value=$("pThem").value="";$("pWinRow").hidden=true;render();
+  toast("انحفظت صكة "+fmtDate(at))});
+$("liveBox").addEventListener("click",e=>{const b=e.target.closest(".live");if(b)open(b.dataset.g)});
+
+/* ---------- game ---------- */
+function saveGame(g){g.updatedAt=Date.now();games.set(g.id,g);const{id,...body}=g;write("games/"+id,JSON.parse(JSON.stringify(body)));saveLocal()}
+function open(id){cur=id;view="game";saveLocal();$("inUs").value=$("inThem").value="";render();scrollTo(0,0)}
+function renderGame(){
+  const g=games.get(cur);if(!g){view="home";return render()}
+  const[a,b]=totals(g);
+  const col=(k,lbl,ids,t,o)=>`<div class="col ${t>o?"lead":""}"><div class="lbl">${lbl}</div><div class="names">${esc(tnames(ids))}</div><div class="tot num">${t}</div><div class="bar"><i style="width:${Math.min(100,t/GOAL*100)}%"></i></div><div class="need">${t>=GOAL?"وصلوا":"باقي "+(GOAL-t)}</div></div>`;
+  $("cols").innerHTML=col("us","لنا",g.us,a,b)+col("them","لهم",g.them,b,a);
+  const done=g.status==="done";
+  const tie=g.status==="tie";
+  $("winBox").innerHTML=tie?`<div class="win"><h2>تعادل ${a} - ${b}</h2><div>وآخر لعبة متساوية بعد. مين المشتري؟</div><div class="acts"><button id="buyUs">لنا</button><button id="buyThem">لهم</button><button class="ghost" id="undoWin">تراجع</button></div></div>`
+  :done?`<div class="win"><h2>${g.winner==="us"?"لنا":"لهم"} فازوا</h2><div>${esc(tnames(g.winner==="us"?g.us:g.them))} · ${a} - ${b}${g.tie?"<br>تعادل، وفازوا "+((g.hands.at(-1).a!==g.hands.at(-1).b)?"بأعلى نتيجة في آخر لعبة":"لأنهم المشتري"):""}</div><div class="acts">${g.saved?`<button id="again">صكة جديدة بنفس الفريقين</button><button class="ghost" id="homeWin">الرئيسية</button>`:`<button id="saveWin">احفظ الصكة</button><button class="ghost" id="undoWin">تراجع</button>`}</div>${g.saved?'<div style="margin-top:8px">✓ الصكة محفوظة</div>':""}</div>`:"";
+  $("handForm").hidden=done||tie;$("cancelBtn").hidden=!!g.saved;
+  const hs=g.hands||[];$("handsCard").hidden=!hs.length;
+  let ra=0,rb=0;const rows=hs.map((h,i)=>{ra+=h.a;rb+=h.b;return `<tr><td>${h.a}<small>${ra}</small></td><td class="n">${i+1}</td><td>${h.b}<small>${rb}</small></td></tr>`});
+  $("handsBody").innerHTML=rows.reverse().join("");
+  $("undoBtn").disabled=!hs.length;
+}
+const num=v=>{v=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g,"");return v?parseInt(v,10):0};
+$("handForm").addEventListener("submit",e=>{e.preventDefault();const g=games.get(cur);if(!g||g.status!=="live")return;
+  const a=num($("inUs").value),b=num($("inThem").value);
+  if(!a&&!b){toast("اكتب النتيجة أول");$("inUs").focus();return}
+  if(a>500||b>500){toast("الرقم كبير، تأكد منه");return}
+  const ng={...g,hands:[...(g.hands||[]),{a,b,t:Date.now()}]};judge(ng);saveGame(ng);
+  $("inUs").value=$("inThem").value="";if(ng.status==="live")$("inUs").focus();else document.activeElement.blur();render()});
+function undo(){const g=games.get(cur);if(!g||g.saved||!(g.hands||[]).length)return;const ng={...g,hands:g.hands.slice(0,-1)};judge(ng);saveGame(ng);render();toast("رجعنا آخر لعبة")}
+$("undoBtn").addEventListener("click",undo);
+$("winBox").addEventListener("click",e=>{
+  if(e.target.id==="undoWin")undo();
+  if(e.target.id==="saveWin"){const g=games.get(cur);if(g&&g.status==="done"){saveGame({...g,saved:true,savedAt:Date.now()});render();toast("انحفظت الصكة")}}
+  if(e.target.id==="homeWin"){view="home";cur=null;saveLocal();render()}
+  if(e.target.id==="buyUs"||e.target.id==="buyThem"){const g=games.get(cur);const hs=g.hands.slice();hs[hs.length-1]={...hs.at(-1),buyer:e.target.id==="buyUs"?"us":"them"};const ng={...g,hands:hs};judge(ng);saveGame(ng);render()}
+  if(e.target.id==="again"){const g=games.get(cur);const n={id:uid(),us:g.us,them:g.them,hands:[],status:"live",winner:null,ta:0,tb:0,createdAt:Date.now(),updatedAt:Date.now()};saveGame(n);open(n.id)}});
+$("backBtn").addEventListener("click",()=>{view="home";cur=null;saveLocal();render()});
+$("cancelBtn").addEventListener("click",async()=>{if(!await ask("تبي تلغي هذي الصكة وتحذفها؟"))return;games.delete(cur);del("games/"+cur);cur=null;view="home";saveLocal();render()});
+document.querySelectorAll(".quick").forEach(q=>{q.innerHTML=[16,26,"+10"].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join("");
+  q.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const inp=$(q.dataset.t),v=b.dataset.v;inp.value=v==="+10"?num(inp.value)+10:v;inp.focus()})});
+$("inUs").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("inThem").value){e.preventDefault();$("inThem").focus()}});
+
+let tab="play";
+function setTab(t){tab=t;$("tabPlay").classList.toggle("on",t==="play");$("tabRank").classList.toggle("on",t==="rank");render();scrollTo(0,0)}
+$("tabPlay").addEventListener("click",()=>setTab("play"));$("tabRank").addEventListener("click",()=>setTab("rank"));
+const MIN=3,K=32,BASE=1000;
+function ratings(){
+  const r=new Map(),get=id=>{if(!r.has(id))r.set(id,{id,rt:BASE,g:0,w:0,form:[],last:0});return r.get(id)};
+  const list=[...games.values()].filter(g=>g.saved&&g.status==="done"&&g.us&&g.them).sort((x,y)=>when(x)-when(y));
+  list.forEach(g=>{const A=g.us.map(get),B=g.them.map(get);
+    const ra=(A[0].rt+A[1].rt)/2,rb=(B[0].rt+B[1].rt)/2,ea=1/(1+10**((rb-ra)/400)),sa=g.winner==="us"?1:0,d=K*(sa-ea);
+    A.forEach(p=>{p.rt+=d;p.last=d;p.g++;p.w+=sa;p.form.push(sa)});B.forEach(p=>{p.rt-=d;p.last=-d;p.g++;p.w+=1-sa;p.form.push(1-sa)})});
+  return[...r.values()].map(p=>({...p,rt:Math.round(p.rt),last:Math.round(p.last)})).sort((a,b)=>b.rt-a.rt||b.w-a.w)}
+function renderRank(){
+  const all=ratings(),ok=all.filter(p=>p.g>=MIN),nw=all.filter(p=>p.g<MIN);
+  const row=(p,i,top)=>`<div class="rk ${top&&i<3?"top":""}"><div class="pos">${top?i+1:"–"}</div><div class="nm">${esc(pname(p.id))}</div>
+    <div class="st"><span>${p.g} صكة</span><span>${p.w} فوز · ${p.g-p.w} خسارة</span><span>${Math.round(p.w/p.g*100)}%</span><span class="form">${p.form.slice(-5).map(f=>`<i class="${f?"w":""}"></i>`).join("")}</span></div>
+    <div class="rt">${p.rt}<small class="${p.last>=0?"up":"dn"}">${p.last>=0?"+":""}${p.last}</small></div></div>`;
+  $("rankList").innerHTML=ok.map((p,i)=>row(p,i,true)).join("");
+  $("rankEmpty").hidden=ok.length>0;if(!ok.length&&nw.length)$("rankEmpty").textContent="للحين ما فيه أحد لعب ٣ صكات محفوظة.";
+  $("newbies").hidden=!nw.length;$("newList").innerHTML=nw.map(p=>row(p,0,false)).join("");
+  const t=ok.slice(0,3),order=[1,0,2];
+  $("podium").hidden=t.length<3;
+  $("podium").innerHTML=t.length<3?"":order.map(i=>`<div class="p${i+1}"><b>${i+1}</b><span>${esc(pname(t[i].id))}</span><small>${t[i].rt}</small></div>`).join("");
+}
+function render(){$("home").hidden=tab!=="play"||view!=="home";$("game").hidden=tab!=="play"||view!=="game";$("rank").hidden=tab!=="rank";if(tab==="rank")renderRank();else if(view==="home")renderHome();else renderGame();if(!db)saveLocal()}
+
+loadLocal();if(cur&&games.get(cur)?.status==="live")view="game";
+setSync("wait");render();connect();
+}
+</script>
+</body>
+</html>
