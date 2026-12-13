@@ -131,6 +131,20 @@ header .icon.on{background:var(--gold);color:#2a1d00}
 .names-form input{min-height:44px;background:#fff8e6;color:#2a1d00;border-color:#2a1d0033}
 .names-form b{grid-column:span 2;font-size:14px}
 #hSearch{margin:4px 0 0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:12px}
+.vs>span{color:var(--mute);font-size:14px}
+.dteam.us{background:color-mix(in srgb,var(--us) 16%,var(--card))}.dteam.them{background:color-mix(in srgb,var(--them) 16%,var(--card))}
+.dteam b{display:block;font-size:13px}
+.title{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#7a5a00;background:color-mix(in srgb,var(--gold) 30%,var(--card));border-radius:999px;padding:1px 8px;vertical-align:middle}
+.crown{vertical-align:middle}
+.hero{background:linear-gradient(160deg,#2a1d00,#5a4100);color:#fff;border-radius:22px;padding:18px;margin-bottom:14px;text-align:center}
+.hero small{display:flex;justify-content:center;align-items:center;gap:6px;color:var(--gold);font-weight:600;font-size:15px}
+.hero b{display:block;font-family:"Readex Pro";font-size:32px;line-height:1.2;margin:6px 0}
+.hero span{opacity:.85;font-size:14px}
+.hero.prince{background:linear-gradient(160deg,var(--felt),var(--felt2))}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.mnav b{font-family:"Readex Pro";font-size:18px}.mnav button{width:48px;padding:0;font-size:22px}
+.rt.up,.rt.dn{font-size:22px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -148,7 +162,7 @@ header .icon.on{background:var(--gold);color:#2a1d00}
       <p class="muted" id="hint">تقدر تبدأ على طول، أو تحدد اللاعبين أول عشان تنحسب في التصنيف (وتقدر تحددهم بعد نهاية الصكة).</p>
     </div>
     <div id="pDraw" hidden>
-      <p class="muted">اختر ٤ لاعبين أو أكثر، واضغط "دق الولد" ويتوزعون على فرق ومواجهات بالقرعة.</p>
+      <p class="muted">اختر ٤ لاعبين أو أكثر، واضغط "دق الولد" وتطلع القرعة بفريقين. لو أكثر من ٤، تختار القرعة مين يلعب.</p>
     </div>
     <div class="teams" id="teamsBox">
       <div class="team us"><h3>لنا</h3><div id="slotsUs"></div></div>
@@ -170,7 +184,7 @@ header .icon.on{background:var(--gold);color:#2a1d00}
     </div>
     <div class="acts"><button class="pri" id="drawBtn" hidden disabled>دق الولد</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
   </div>
-  <p class="muted" style="text-align:center">الإصدار 1.2</p>
+  <p class="muted" style="text-align:center">الإصدار 1.3</p>
 </section>
 
 <section id="hist" hidden>
@@ -207,13 +221,22 @@ header .icon.on{background:var(--gold);color:#2a1d00}
 </section>
 
 <section id="rank" hidden>
+  <div class="mode" id="rMode"><button type="button" data-r="all" class="on">التصنيف العام</button><button type="button" data-r="month">التصنيف الشهري</button></div>
+  <div id="rAll">
+  <div id="king"></div>
   <div class="podium" id="podium"></div>
   <div class="card"><h2>تصنيف اللاعبين</h2><div id="rankList"></div><p class="muted" id="rankEmpty" hidden>ما فيه صكات محفوظة للحين. أول ما تحفظون صكة يطلع التصنيف هنا.</p></div>
   <div class="card" id="newbies" hidden><h2>يحتاجون صكات أكثر</h2><p class="muted">ينضافون للتصنيف بعد ٣ صكات.</p><div id="newList"></div></div>
+  </div>
+  <div id="rMonth" hidden>
+    <div class="mnav"><button type="button" class="ghost" id="mPrev" aria-label="الشهر السابق">›</button><b id="mLabel"></b><button type="button" class="ghost" id="mNext" aria-label="الشهر الجاي">‹</button></div>
+    <div id="prince"></div>
+    <div class="card"><h2>ترتيب الشهر</h2><div id="mList"></div><p class="muted" id="mEmpty" hidden>ما فيه صكات محفوظة في هالشهر.</p></div>
+  </div>
   <details class="card"><summary>كيف ينحسب التصنيف؟</summary>
   <p>كل لاعب يبدأ بـ <b>1000</b> نقطة. بعد كل صكة محفوظة، الفريق الفايز ياخذ نقاط من الفريق الخسران.</p>
   <p>عدد النقاط يعتمد على قوة الخصم: إذا فزت على فريق أقوى منك تاخذ نقاط أكثر (لين 32)، وإذا فزت على فريق أضعف تاخذ أقل. نفس الشي في الخسارة.</p>
-  <p>قوة الفريق = متوسط نقاط اللاعبين الاثنين، وكل لاعب في الفريق ياخذ نفس التغيير. اللاعب ما يدخل الترتيب إلا بعد ٣ صكات.</p></details>
+  <p>قوة الفريق = متوسط نقاط اللاعبين الاثنين، وكل لاعب في الفريق ياخذ نفس التغيير. اللاعب ما يدخل الترتيب إلا بعد ٣ صكات. والأول في الترتيب لقبه <b>كنج البلوت</b>.</p><p><b>التصنيف الشهري:</b> مجموع النقاط اللي كسبها أو خسرها اللاعب في صكات الشهر نفسه. الأول لقبه <b>أمير الشهر</b>.</p></details>
 </section>
 </main>
 <div id="toast"></div>
@@ -297,13 +320,10 @@ function renderHome(){
   $("liveBox").innerHTML=live.map(g=>`<button class="live" data-g="${esc(g.id)}"><span class="t"><b>${g.status==="done"?"خلصت، بانتظار الحفظ":"صكة شغالة"}</b><br><span class="muted">${esc(side(g.us,"لنا"))} ضد ${esc(side(g.them,"لهم"))}</span></span><span class="s num">${g.ta||0} - ${g.tb||0}</span></button>`).join("");
 }
 function renderDraw(){
-  const T=draw.teams,ms=[];for(let i=0;i+1<T.length;i+=2)ms.push([i,i+1]);
-  const wait=T.length%2?T[T.length-1]:null;
-  return `<div class="draw"><h3>الفرق</h3>${T.map((t,i)=>`<div class="dteam"><b>فريق ${i+1}</b> ${esc(tnames(t))}</div>`).join("")}
-  ${draw.rest.length?`<div class="muted">على الطاولة الجاية: ${esc(draw.rest.map(pname).join("، "))}</div>`:""}
-  <h3>المواجهات</h3>${ms.map(([a,b],k)=>`<div class="match"><span>فريق ${a+1} <small>ضد</small> فريق ${b+1}</span><button type="button" class="pri" data-mt="${a},${b}">ابدأ</button></div>`).join("")}
-  ${wait?`<div class="muted">فريق ${T.length} ينتظر ويلعب مع الفايز.</div>`:""}
-  <div class="acts"><button type="button" class="ghost" id="reDraw">دقها من جديد</button></div></div>`;
+  const[t1,t2]=draw.teams;
+  return `<div class="draw"><div class="vs"><div class="dteam us"><b>لنا</b>${esc(tnames(t1))}</div><span>ضد</span><div class="dteam them"><b>لهم</b>${esc(tnames(t2))}</div></div>
+  ${draw.rest.length?`<div class="muted" style="margin-top:8px">ما طلعوا هالمرة: ${esc(draw.rest.map(pname).join("، "))}</div>`:""}
+  <div class="acts"><button type="button" class="pri" data-mt="0,1">ابدأ الصكة</button><button type="button" class="ghost" id="reDraw">دقها من جديد</button></div></div>`;
 }
 $("teamsBox").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b)return;const i=+b.dataset.s;if(slots[i]&&active===i)slots[i]=null;active=i;render()});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;
@@ -319,15 +339,15 @@ function startGame(us,them){const g={id:uid(),us,them,hands:[],status:"live",win
 $("startBtn").addEventListener("click",()=>{startGame(slots.slice(0,2),slots.slice(2));slots.fill(null);active=0});
 function bump(ids){ids.filter(Boolean).forEach(pid=>{const p=players.get(pid);if(p){p.used=(p.used||0)+1;write("players/"+pid,{name:p.name,createdAt:p.createdAt||Date.now(),used:p.used})}})}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function doDraw(){const s=shuffle([...pool]),teams=[];while(s.length>=2)teams.push(s.splice(0,2));draw={teams,rest:s};render()}
+function doDraw(){const s=shuffle([...pool]);draw={teams:[s.slice(0,2),s.slice(2,4)],rest:s.slice(4)};render()}
 $("drawBtn").addEventListener("click",doDraw);
 $("drawOut").addEventListener("click",e=>{if(e.target.id==="reDraw")return doDraw();const b=e.target.closest("[data-mt]");if(!b)return;
   const[a,c]=b.dataset.mt.split(",").map(Number);startGame(draw.teams[a].slice(),draw.teams[c].slice())});
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-function setMode(m){mode=m;document.querySelectorAll(".mode button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+function setMode(m){mode=m;document.querySelectorAll("#home .mode button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
   $("pNew").hidden=m!=="new";$("pDraw").hidden=m!=="draw";$("pastForm").hidden=m!=="past";$("drawBtn").hidden=m!=="draw";$("pastSave").hidden=m!=="past";
   if(m==="past"&&!$("pDate").value){$("pDate").value=today()}$("pDate").max=today();render()}
-document.querySelector(".mode").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m)});
+document.querySelector("#home .mode").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m)});
 const tieChk=()=>{const a=num($("pUs").value),b=num($("pThem").value);$("pWinRow").hidden=!(a&&a===b)};
 $("pUs").addEventListener("input",tieChk);$("pThem").addEventListener("input",tieChk);
 $("pastSave").addEventListener("click",()=>{if(slots.some(s=>!s))return;
@@ -415,16 +435,34 @@ function setTab(t){tab=t;$("tabPlay").classList.toggle("on",t==="play");$("tabRa
 $("histBtn").addEventListener("click",()=>setTab(tab==="hist"?"play":"hist"));
 $("tabPlay").addEventListener("click",()=>setTab("play"));$("tabRank").addEventListener("click",()=>setTab("rank"));
 const MIN=3,K=32,BASE=1000;
+const mkey=ms=>{const d=new Date(ms);return d.getFullYear()*12+d.getMonth()};
+let months=new Map();
 function ratings(){
+  months=new Map();const mget=(k,id)=>{if(!months.has(k))months.set(k,new Map());const m=months.get(k);if(!m.has(id))m.set(id,{id,gain:0,g:0,w:0,form:[]});return m.get(id)};
   const r=new Map(),get=id=>{if(!r.has(id))r.set(id,{id,rt:BASE,g:0,w:0,form:[],last:0});return r.get(id)};
   const list=[...games.values()].filter(g=>g.saved&&g.status==="done"&&full(g)).sort((x,y)=>when(x)-when(y));
   list.forEach(g=>{const A=g.us.map(get),B=g.them.map(get);
     const ra=(A[0].rt+A[1].rt)/2,rb=(B[0].rt+B[1].rt)/2,ea=1/(1+10**((rb-ra)/400)),sa=g.winner==="us"?1:0,d=K*(sa-ea);
-    A.forEach(p=>{p.rt+=d;p.last=d;p.g++;p.w+=sa;p.form.push(sa)});B.forEach(p=>{p.rt-=d;p.last=-d;p.g++;p.w+=1-sa;p.form.push(1-sa)})});
+    A.forEach(p=>{p.rt+=d;p.last=d;p.g++;p.w+=sa;p.form.push(sa)});B.forEach(p=>{p.rt-=d;p.last=-d;p.g++;p.w+=1-sa;p.form.push(1-sa)});
+    const k=mkey(when(g));g.us.forEach(id=>{const m=mget(k,id);m.gain+=d;m.g++;m.w+=sa;m.form.push(sa)});g.them.forEach(id=>{const m=mget(k,id);m.gain-=d;m.g++;m.w+=1-sa;m.form.push(1-sa)})});
   return[...r.values()].map(p=>({...p,rt:Math.round(p.rt),last:Math.round(p.last)})).sort((a,b)=>b.rt-a.rt||b.w-a.w)}
+let rmode="all",mon=mkey(Date.now());
+const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const CROWN=`<svg class="crown" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#e9b949" d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/><rect x="5" y="19" width="14" height="2" rx="1" fill="#e9b949"/></svg>`;
+$("rMode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rmode=b.dataset.r;$("rMode").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render()});
+$("mPrev").addEventListener("click",()=>{mon--;render()});$("mNext").addEventListener("click",()=>{if(mon<mkey(Date.now()))mon++;render()});
+function renderMonth(){
+  $("mLabel").textContent=MN[mon%12]+" "+Math.floor(mon/12);$("mNext").disabled=mon>=mkey(Date.now());
+  const m=[...(months.get(mon)||new Map()).values()].map(p=>({...p,gain:Math.round(p.gain)})).sort((a,b)=>b.gain-a.gain||b.w-a.w||a.g-b.g);
+  $("mEmpty").hidden=m.length>0;
+  $("mList").innerHTML=m.map((p,i)=>`<div class="rk ${i<3?"top":""}"><div class="pos">${i+1}</div><div class="nm">${esc(pname(p.id))}${i===0?' <span class="title">أمير الشهر</span>':""}</div>
+    <div class="st"><span>${p.g} صكة</span><span>${p.w} فوز · ${p.g-p.w} خسارة</span><span>${Math.round(p.w/p.g*100)}%</span><span class="form">${p.form.slice(-5).map(f=>`<i class="${f?"w":""}"></i>`).join("")}</span></div>
+    <div class="rt ${p.gain>=0?"up":"dn"}">${p.gain>0?"+":""}${p.gain}<small>نقطة</small></div></div>`).join("");
+  $("prince").innerHTML=m.length?`<div class="hero prince"><small>أمير شهر ${MN[mon%12]}</small><b>${esc(pname(m[0].id))}</b><span>${m[0].gain>0?"+":""}${m[0].gain} نقطة · ${m[0].w} فوز من ${m[0].g}</span></div>`:"";
+}
 function renderRank(){
   const all=ratings(),ok=all.filter(p=>p.g>=MIN),nw=all.filter(p=>p.g<MIN);
-  const row=(p,i,top)=>`<div class="rk ${top&&i<3?"top":""}"><div class="pos">${top?i+1:"–"}</div><div class="nm">${esc(pname(p.id))}</div>
+  const row=(p,i,top)=>`<div class="rk ${top&&i<3?"top":""}"><div class="pos">${top?i+1:"–"}</div><div class="nm">${esc(pname(p.id))}${top&&i===0?' <span class="title">'+CROWN+' كنج البلوت</span>':""}</div>
     <div class="st"><span>${p.g} صكة</span><span>${p.w} فوز · ${p.g-p.w} خسارة</span><span>${Math.round(p.w/p.g*100)}%</span><span class="form">${p.form.slice(-5).map(f=>`<i class="${f?"w":""}"></i>`).join("")}</span></div>
     <div class="rt">${p.rt}<small class="${p.last>=0?"up":"dn"}">${p.last>=0?"+":""}${p.last}</small></div></div>`;
   $("rankList").innerHTML=ok.map((p,i)=>row(p,i,true)).join("");
@@ -432,7 +470,9 @@ function renderRank(){
   $("newbies").hidden=!nw.length;$("newList").innerHTML=nw.map(p=>row(p,0,false)).join("");
   const t=ok.slice(0,3),order=[1,0,2];
   $("podium").hidden=t.length<3;
-  $("podium").innerHTML=t.length<3?"":order.map(i=>`<div class="p${i+1}"><b>${i+1}</b><span>${esc(pname(t[i].id))}</span><small>${t[i].rt}</small></div>`).join("");
+  $("podium").innerHTML=t.length<3?"":order.map(i=>`<div class="p${i+1}"><b>${i?i+1:CROWN.replace('width="22" height="22"','width="34" height="34"')}</b><span>${esc(pname(t[i].id))}</span><small>${t[i].rt}</small></div>`).join("");
+  $("king").innerHTML=ok.length?`<div class="hero"><small>${CROWN} كنج البلوت</small><b>${esc(pname(ok[0].id))}</b><span>${ok[0].rt} نقطة · ${ok[0].w} فوز من ${ok[0].g}</span></div>`:"";
+  $("rAll").hidden=rmode!=="all";$("rMonth").hidden=rmode!=="month";if(rmode==="month")renderMonth();
 }
 function render(){$("home").hidden=tab!=="play"||view!=="home";$("game").hidden=tab!=="play"||view!=="game";$("rank").hidden=tab!=="rank";$("hist").hidden=tab!=="hist";if(tab==="hist")renderHist();else if(tab==="rank")renderRank();else if(view==="home")renderHome();else renderGame();if(!db)saveLocal()}
 
