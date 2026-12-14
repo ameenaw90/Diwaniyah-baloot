@@ -73,10 +73,11 @@ h2{font-size:18px;margin:0 0 12px}
 .entry input{font-family:"Readex Pro";font-size:22px;text-align:center;min-height:52px}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-weight:600;font-size:15px}
 .seg{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+.seg.pick{margin-bottom:8px}.seg.pick button{flex:1;padding:0}.seg.pick button.on{background:var(--gold);color:#2a1d00}
 .seg button{min-height:38px;padding:0 16px;background:transparent;font-size:15px}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}.seg button.on.us{color:var(--us)}.seg button.on.them{color:var(--them)}
 #smart label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
-#sCards{font-family:"Readex Pro";font-size:22px;text-align:center;min-height:52px}
+#smart input{font-family:"Readex Pro";font-size:22px;text-align:center;min-height:52px}
 .plist{display:flex;flex-wrap:wrap;gap:4px;min-height:32px;align-items:center;font-size:13px}
 .pchip{min-height:30px;padding:0 8px;font-size:14px;border-radius:8px;background:color-mix(in srgb,var(--gold) 30%,var(--card))}
 #sPrev{text-align:center;font-weight:600;margin:10px 0 0;color:var(--ink)}
@@ -221,7 +222,7 @@ h2.sec{margin:4px 2px 10px}
     </div>
     <div class="acts"><button class="pri" id="drawBtn" hidden disabled>دق الولد</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
   </div>
-  <p class="muted" style="text-align:center">الإصدار 2.4</p>
+  <p class="muted" style="text-align:center">الإصدار 2.5</p>
 </section>
 
 <section id="manage" hidden>
@@ -251,13 +252,13 @@ h2.sec{margin:4px 2px 10px}
   <form class="card" id="handForm">
     <div class="mode" id="eMode"><button type="button" data-e="quick" class="on">إدخال عادي</button><button type="button" data-e="smart">الذكية (تجريبي)</button></div>
     <div id="smart" hidden>
-      <div class="srow"><span>نوع اللعب</span><div class="seg" id="sType"><button type="button" data-v="hokm" class="on">حكم</button><button type="button" data-v="sun">صن</button></div></div>
-      <div class="srow"><span>مين شرى؟</span><div class="seg" id="sBuyer"><button type="button" data-v="us" class="on us">لنا</button><button type="button" data-v="them" class="them">لهم</button></div></div>
-      <label for="sCards" id="sCardsL">أوراق لهم (اللي ما شروا)</label>
-      <input id="sCards" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off">
-      <div class="entry" style="margin-top:12px">
-        <div><label class="us">مشاريع لنا</label><div class="plist" id="spUs"></div><div class="quick sq" data-p="us"></div></div>
-        <div><label class="them">مشاريع لهم</label><div class="plist" id="spThem"></div><div class="quick sq" data-p="them"></div></div>
+      <div class="entry">
+        <div><div class="seg pick" data-team="us"><button type="button" data-v="hokm">حكم</button><button type="button" data-v="sun">صن</button></div>
+          <label class="us" for="sUs">لنا</label><input id="sUs" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off">
+          <div class="plist" id="spUs"></div><div class="quick sq" data-p="us"></div></div>
+        <div><div class="seg pick" data-team="them"><button type="button" data-v="hokm">حكم</button><button type="button" data-v="sun">صن</button></div>
+          <label class="them" for="sThem">لهم</label><input id="sThem" inputmode="numeric" pattern="[0-9]*" placeholder="0" autocomplete="off">
+          <div class="plist" id="spThem"></div><div class="quick sq" data-p="them"></div></div>
       </div>
       <p class="muted" id="sPrev"></p>
     </div>
@@ -473,37 +474,39 @@ function renderGame(){renderSmart();
 const num=v=>{v=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g,"");return v?parseInt(v,10):0};
 /* smart calculator (trial) */
 let emode="quick";try{if(localStorage.getItem("baloot.emode")==="smart")emode="smart"}catch(e){}
-const sm={type:"hokm",buyer:"us",pr:{us:[],them:[]}};
-const segSet=(id,v)=>$(id).querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-function smartCalc(){const T=sm.type==="hokm"?16:26,nb=sm.buyer==="us"?"them":"us",c=num($("sCards").value);
-  if($("sCards").value===""||c>T)return null;
+const sm={type:null,buyer:null,last:null,pr:{us:[],them:[]}};
+const sIn=k=>$(k==="us"?"sUs":"sThem");
+function smartCalc(){if(!sm.buyer)return null;const T=sm.type==="hokm"?16:26,nb=sm.buyer==="us"?"them":"us";
+  const vN=sIn(nb).value,vB=sIn(sm.buyer).value;let c;
+  if(vN!==""&&(vB===""||sm.last!==sm.buyer))c=num(vN);else if(vB!=="")c=T-num(vB);else return null;
+  if(c<0||c>T)return{err:1};
   const P=k=>sm.pr[k].reduce((x,y)=>x+y,0),pB=P(sm.buyer),pN=P(nb),bT=(T-c)+pB,nT=c+pN;
-  const r={us:0,them:0,lost:false};
-  if(bT>nT){r[sm.buyer]=bT;r[nb]=nT}else{r[nb]=T+pB+pN;r[sm.buyer]=0;r.lost=true}
+  const r={us:0,them:0,lost:false,tie:false};
+  if(bT>nT){r[sm.buyer]=bT;r[nb]=nT}else if(bT===nT){r[sm.buyer]=bT;r[nb]=nT;r.tie=true}else{r[nb]=T+pB+pN;r[sm.buyer]=0;r.lost=true}
   return r}
 function renderSmart(){
   $("eMode").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.e===emode));
   $("smart").hidden=emode!=="smart";$("qEntry").hidden=emode==="smart";
   $("addHand").textContent=emode==="smart"?"احسب وسجّل":"سجّل اللعبة";
-  segSet("sType",sm.type);segSet("sBuyer",sm.buyer);
-  const nb=sm.buyer==="us"?"them":"us",T=sm.type==="hokm"?16:26;
-  $("sCardsL").textContent=`أوراق ${nb==="us"?"لنا":"لهم"} (اللي ما شروا) من ${T}`;
-  ["us","them"].forEach(k=>$(k==="us"?"spUs":"spThem").innerHTML=sm.pr[k].length?sm.pr[k].map((v,i)=>`<button type="button" class="pchip" data-k="${k}" data-i="${i}" aria-label="شيل المشروع">+${v} ×</button>`).join(""):'<span class="muted">ما فيه</span>');
+  document.querySelectorAll(".seg.pick").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",g.dataset.team===sm.buyer&&b.dataset.v===sm.type)));
+  const T=sm.type==="hokm"?16:26;
+  ["us","them"].forEach(k=>{sIn(k).placeholder="0";$(k==="us"?"spUs":"spThem").innerHTML=sm.pr[k].map((v,i)=>`<button type="button" class="pchip" data-k="${k}" data-i="${i}" aria-label="شيل المشروع">+${v} ×</button>`).join("")});
+  if(sm.buyer&&sm.last){const o=sm.last==="us"?"them":"us",v=sIn(sm.last).value;if(v!==""&&sIn(o).value==="")sIn(o).placeholder=String(Math.max(0,T-num(v)))}
   const r=smartCalc();
-  $("sPrev").textContent=r?`النتيجة: لنا ${r.us} · لهم ${r.them}${r.lost?` (خسر ${sm.buyer==="us"?"لنا":"لهم"} الشراء)`:""}`:"";
+  $("sPrev").textContent=!sm.buyer?"اختر حكم أو صن فوق الفريق اللي شرى":r?.err?"الرقم أكبر من "+T:r?`النتيجة: لنا ${r.us} · لهم ${r.them}${r.lost?` (خسر ${sm.buyer==="us"?"لنا":"لهم"} الشراء)`:r.tie?" (تعادل)":""}`:"اكتب أوراق أي فريق";
 }
 $("eMode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;emode=b.dataset.e;try{localStorage.setItem("baloot.emode",emode)}catch(x){}renderSmart()});
-$("sType").addEventListener("click",e=>{const b=e.target.closest("button");if(b){sm.type=b.dataset.v;renderSmart()}});
-$("sBuyer").addEventListener("click",e=>{const b=e.target.closest("button");if(b){sm.buyer=b.dataset.v;renderSmart()}});
-$("sCards").addEventListener("input",renderSmart);
+document.querySelectorAll(".seg.pick").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(sm.buyer===g.dataset.team&&sm.type===b.dataset.v){sm.buyer=sm.type=null}else{sm.buyer=g.dataset.team;sm.type=b.dataset.v}renderSmart()}));
+["us","them"].forEach(k=>sIn(k).addEventListener("input",()=>{sm.last=k;renderSmart()}));
 document.querySelectorAll(".sq").forEach(q=>{q.innerHTML=[2,4,5,10,20].map(v=>`<button type="button" data-v="${v}">+${v}</button>`).join("");
   q.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sm.pr[q.dataset.p].push(+b.dataset.v);renderSmart()})});
 $("smart").addEventListener("click",e=>{const b=e.target.closest(".pchip");if(!b)return;sm.pr[b.dataset.k].splice(+b.dataset.i,1);renderSmart()});
-function resetSmart(){$("sCards").value="";sm.pr={us:[],them:[]};renderSmart()}
+function resetSmart(){sIn("us").value=sIn("them").value="";sm.pr={us:[],them:[]};sm.buyer=sm.type=sm.last=null;renderSmart()}
 $("handForm").addEventListener("submit",e=>{e.preventDefault();const g=games.get(cur);if(!g||g.status!=="live")return;
-  if(emode==="smart"){const r=smartCalc();if(!r){toast($("sCards").value===""?"اكتب الأوراق أول":"الأوراق أكثر من المجموع");$("sCards").focus();return}
-    const ng={...g,hands:[...(g.hands||[]),{a:r.us,b:r.them,t:Date.now(),smart:{type:sm.type,buyer:sm.buyer,cards:num($("sCards").value),pr:sm.pr}}]};judge(ng);saveGame(ng);
-    toast(`لنا ${r.us} · لهم ${r.them}${r.lost?" · خسر الشراء":""}`);resetSmart();render();return}
+  if(emode==="smart"){const r=smartCalc();if(!sm.buyer){toast("اختر مين شرى (حكم أو صن)");return}if(!r||r.err){toast(r?"الرقم أكبر من المجموع":"اكتب الأوراق أول");return}
+    const ng={...g,hands:[...(g.hands||[]),{a:r.us,b:r.them,t:Date.now(),smart:{type:sm.type,buyer:sm.buyer,pr:sm.pr,tie:r.tie}}]};judge(ng);saveGame(ng);
+    toast(`لنا ${r.us} · لهم ${r.them}${r.lost?" · خسر الشراء":r.tie?" · تعادل":""}`);resetSmart();render();return}
   const a=num($("inUs").value),b=num($("inThem").value);
   if(!a&&!b){toast("اكتب النتيجة أول");$("inUs").focus();return}
   if(a>500||b>500){toast("الرقم كبير، تأكد منه");return}
