@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="البلوت">
-<meta name="description" content="Baloot score calculator in Arabic, like the Lana w Lahum app. Pick four players for two teams, enter each hand's points until one team reaches 152 and wins the game; a tie over 152 goes to the higher last hand or the buyer. Save the finished game to the shared record, undo the last hand. A team draw randomly pairs players into teams and matchups, a quick calculator starts without names, and a history view with player search sits behind a clock icon. Past games can be recorded with just the final score and date. A second tab ranks players with an Elo-style rating, showing wins, losses, win rate, streaks and recent form; each player has a page with best partner and nemesis, plus head-to-head records, a monthly summary and a shareable result image. Green card-table scoreboard with gold accents, made for phones.">
+<meta name="description" content="Baloot score calculator in Arabic, like the Lana w Lahum app. Pick four players for two teams, enter each hand's points until one team reaches 152 and wins the game; a tie over 152 goes to the higher last hand or the buyer. Save the finished game to the shared record, undo the last hand. A team draw randomly pairs players into teams and matchups, a quick calculator starts without names, and a history view with player search sits behind a clock icon. Past games can be recorded with just the final score and date. A second tab ranks players with an Elo-style rating, showing wins, losses, win rate, streaks and recent form; each player has a page with best and worst partner and nemesis, plus head-to-head records, a monthly summary and a shareable result image. Green card-table scoreboard with gold accents, made for phones.">
 <meta name="theme-color" content="#0f5a43">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
@@ -156,9 +156,9 @@ header .icon.on{background:var(--gold);color:#2a1d00}
 .rk.tap{cursor:pointer}
 .fire{color:#c2410c;font-weight:600}.cold{color:var(--them)}
 .hero .fire{color:#ffd27a}.hero .cold{color:#ffb3bf}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
-.stat small{display:block;color:var(--mute);font-size:13px}.stat b{display:block;font-family:"Readex Pro";font-size:18px;margin:2px 0}.stat span{font-size:13px;color:var(--mute)}
+.stat small{display:block;color:var(--mute);font-size:13px}.stat b{display:block;font-family:"Readex Pro";font-size:18px;margin:2px 0}.stat span{font-size:13px;color:var(--mute)}.stat em{font-style:normal;font-family:"Readex Pro";font-weight:700;font-size:17px;color:var(--ink)}
 .line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.line:first-of-type{border-top:0}
 .line b.w{color:var(--us)}.line b.l{color:var(--them)}
 .hsel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px}
@@ -205,7 +205,7 @@ header .icon.on{background:var(--gold);color:#2a1d00}
     </div>
     <div class="acts"><button class="pri" id="drawBtn" hidden disabled>دق الولد</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
   </div>
-  <p class="muted" style="text-align:center">الإصدار 1.6</p>
+  <p class="muted" style="text-align:center">الإصدار 1.7</p>
 </section>
 
 <section id="hist" hidden>
@@ -519,16 +519,18 @@ function playerData(id){
     foes.forEach(f=>{if(!opp.has(f))opp.set(f,{id:f,g:0,w:0,l:0});const o=opp.get(f);o.g++;won?o.w++:o.l++})});
   const pr=[...part.values()],op=[...opp.values()];
   const bp=best(pr.filter(p=>p.g>=2))||best(pr.slice());
+  const worstOf=a=>a.sort((x,y)=>x.w/x.g-y.w/y.g||(y.g-y.w)-(x.g-x.w))[0];
+  let wp=worstOf(pr.filter(p=>p.g>=2))||worstOf(pr.slice());if(wp&&bp&&wp.id===bp.id)wp=null;
   const nem=op.filter(o=>o.l>0).sort((a,b)=>b.l-a.l||b.l/b.g-a.l/a.g)[0];
   const vic=op.filter(o=>o.w>0).sort((a,b)=>b.w-a.w||b.w/b.g-a.w/a.g)[0];
-  return{list,pr,op,bp,nem,vic}}
+  return{list,pr,op,bp,wp,nem,vic}}
 function renderPlayer(){
   const id=pview,me=compute("elo",saved()).find(p=>p.id===id);if(!me){pview=null;return renderRank()}
   const d=playerData(id),pos=compute("elo",saved()).filter(p=>p.ok).findIndex(p=>p.id===id);
   const card=(t,o,txt)=>o?`<div class="stat"><small>${t}</small><b>${esc(pname(o.id))}</b><span>${txt(o)}</span></div>`:`<div class="stat"><small>${t}</small><b>–</b><span>يحتاج صكات أكثر</span></div>`;
   $("pBody").innerHTML=`<div class="hero prince"><small>${pos===0?CROWN+" كنج البلوت":pos>0?"المركز "+(pos+1):"لسا ما دخل الترتيب"}</small><b>${esc(pname(id))}</b><span>${me.show} نقطة · ${me.w} فوز من ${me.g} (${me.pct}%)</span>${streakTag(me.form)?`<div style="margin-top:6px">${streakTag(me.form)}</div>`:""}</div>
-  <div class="stats">${card("أفضل شريك",d.bp,o=>`فازوا ${o.w} من ${o.g} مع بعض`)}${card("أكثر واحد يغلبه",d.nem,o=>`غلبه ${o.l} مرة من ${o.g}`)}${card("أكثر واحد يغلبه هو",d.vic,o=>`غلبه ${o.w} مرة من ${o.g}`)}</div>
-  <div class="card"><h2>مع كل شريك</h2>${d.pr.sort((a,b)=>b.g-a.g).map(p=>`<div class="line"><span>${esc(pname(p.id))}</span><span class="num">${p.w} فوز من ${p.g}</span></div>`).join("")}</div>
+  <div class="stats">${card("أفضل شريك",d.bp,o=>`<em>${Math.round(o.w/o.g*100)}%</em> فوز معه · ${o.w} من ${o.g}`)}${card("أسوأ شريك",d.wp,o=>`<em>${Math.round(o.w/o.g*100)}%</em> فوز معه · ${o.w} من ${o.g}`)}${card("أكثر واحد يغلبه",d.nem,o=>`غلبه ${o.l} مرة من ${o.g} (${Math.round(o.l/o.g*100)}%)`)}${card("أكثر واحد يغلبه هو",d.vic,o=>`غلبه ${o.w} مرة من ${o.g} (${Math.round(o.w/o.g*100)}%)`)}</div>
+  <div class="card"><h2>مع كل شريك</h2>${d.pr.sort((a,b)=>b.g-a.g).map(p=>`<div class="line"><span>${esc(pname(p.id))}</span><span class="num">${Math.round(p.w/p.g*100)}% · ${p.w} من ${p.g}</span></div>`).join("")}</div>
   <div class="card"><h2>آخر الصكات</h2>${d.list.slice(-8).reverse().map(g=>{const mine=g.us.includes(id)?"us":"them",won=g.winner===mine;return`<div class="line"><span><b class="${won?"w":"l"}">${won?"فوز":"خسارة"}</b> مع ${esc(pname((mine==="us"?g.us:g.them).find(x=>x!==id)))} ضد ${esc(tnames(mine==="us"?g.them:g.us))}</span><span class="num muted">${esc(fmtDate(when(g)))}</span></div>`}).join("")}</div>`;
 }
 $("pBack").addEventListener("click",()=>{pview=null;render();scrollTo(0,0)});
