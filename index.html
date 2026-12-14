@@ -79,6 +79,7 @@ h2{font-size:18px;margin:0 0 12px}
 #smart label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
 #smart input{font-family:"Readex Pro";font-size:22px;text-align:center;min-height:52px}
 .plist{display:flex;flex-wrap:wrap;gap:4px;min-height:32px;align-items:center;font-size:13px}
+.sq button.kab.on{background:var(--gold);color:#2a1d00}
 .pchip{min-height:30px;padding:0 8px;font-size:14px;border-radius:8px;background:color-mix(in srgb,var(--gold) 30%,var(--card))}
 #sPrev{text-align:center;font-weight:600;margin:10px 0 0;color:var(--ink)}
 .quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:6px}
@@ -222,7 +223,7 @@ h2.sec{margin:4px 2px 10px}
     </div>
     <div class="acts"><button class="pri" id="drawBtn" hidden disabled>دق الولد</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
   </div>
-  <p class="muted" style="text-align:center">الإصدار 2.5</p>
+  <p class="muted" style="text-align:center">الإصدار 2.6</p>
 </section>
 
 <section id="manage" hidden>
@@ -474,13 +475,20 @@ function renderGame(){renderSmart();
 const num=v=>{v=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g,"");return v?parseInt(v,10):0};
 /* smart calculator (trial) */
 let emode="quick";try{if(localStorage.getItem("baloot.emode")==="smart")emode="smart"}catch(e){}
-const sm={type:null,buyer:null,last:null,pr:{us:[],them:[]}};
+const sm={type:null,buyer:null,last:null,kab:null,pr:{us:[],them:[]}};
 const sIn=k=>$(k==="us"?"sUs":"sThem");
-function smartCalc(){if(!sm.buyer)return null;const T=sm.type==="hokm"?16:26,nb=sm.buyer==="us"?"them":"us";
+const PRJ={sira:{n:"سرا",h:2,s:4,maxH:3,maxS:2},p50:{n:"50",h:5,s:10,max:2},p100:{n:"100",h:10,s:20,max:2},p400:{n:"400",h:0,s:40,max:1,sunOnly:1}};
+const pval=(k,t)=>t==="hokm"?PRJ[k].h:PRJ[k].s;
+const pmax=(k,t)=>k==="sira"?(t==="hokm"?3:2):(PRJ[k].sunOnly&&t==="hokm"?0:PRJ[k].max);
+function trimPr(){if(!sm.type)return;let cut=false;["us","them"].forEach(tm=>{const c={},keep=[];sm.pr[tm].forEach(k=>{c[k]=(c[k]||0)+1;if(c[k]<=pmax(k,sm.type))keep.push(k);else cut=true});sm.pr[tm]=keep});if(cut)toast("شلنا مشاريع ما تنفع في "+(sm.type==="hokm"?"الحكم":"الصن"))}
+function smartCalc(){if(!sm.type)return null;const T=sm.type==="hokm"?16:26;
+  const P=k=>sm.pr[k].reduce((x,y)=>x+pval(y,sm.type),0);
+  if(sm.kab){const o=sm.kab==="us"?"them":"us",r={us:0,them:0,kab:true};r[sm.kab]=(sm.type==="hokm"?25:44)+P(sm.kab);return r}
+  if(!sm.buyer)return null;const nb=sm.buyer==="us"?"them":"us";
   const vN=sIn(nb).value,vB=sIn(sm.buyer).value;let c;
   if(vN!==""&&(vB===""||sm.last!==sm.buyer))c=num(vN);else if(vB!=="")c=T-num(vB);else return null;
   if(c<0||c>T)return{err:1};
-  const P=k=>sm.pr[k].reduce((x,y)=>x+y,0),pB=P(sm.buyer),pN=P(nb),bT=(T-c)+pB,nT=c+pN;
+  const pB=P(sm.buyer),pN=P(nb),bT=(T-c)+pB,nT=c+pN;
   const r={us:0,them:0,lost:false,tie:false};
   if(bT>nT){r[sm.buyer]=bT;r[nb]=nT}else if(bT===nT){r[sm.buyer]=bT;r[nb]=nT;r.tie=true}else{r[nb]=T+pB+pN;r[sm.buyer]=0;r.lost=true}
   return r}
@@ -490,23 +498,30 @@ function renderSmart(){
   $("addHand").textContent=emode==="smart"?"احسب وسجّل":"سجّل اللعبة";
   document.querySelectorAll(".seg.pick").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",g.dataset.team===sm.buyer&&b.dataset.v===sm.type)));
   const T=sm.type==="hokm"?16:26;
-  ["us","them"].forEach(k=>{sIn(k).placeholder="0";$(k==="us"?"spUs":"spThem").innerHTML=sm.pr[k].map((v,i)=>`<button type="button" class="pchip" data-k="${k}" data-i="${i}" aria-label="شيل المشروع">+${v} ×</button>`).join("")});
-  if(sm.buyer&&sm.last){const o=sm.last==="us"?"them":"us",v=sIn(sm.last).value;if(v!==""&&sIn(o).value==="")sIn(o).placeholder=String(Math.max(0,T-num(v)))}
+  ["us","them"].forEach(k=>{const inp=sIn(k);inp.placeholder="0";inp.disabled=!!sm.kab;
+    $(k==="us"?"spUs":"spThem").innerHTML=sm.pr[k].map((v,i)=>`<button type="button" class="pchip" data-k="${k}" data-i="${i}" aria-label="شيل المشروع">${PRJ[v].n} ×</button>`).join("");
+    document.querySelectorAll(`.sq[data-p="${k}"] button`).forEach(b=>{if(b.dataset.v==="kab"){b.classList.toggle("on",sm.kab===k);return}
+      const cnt=sm.pr[k].filter(x=>x===b.dataset.v).length;b.disabled=!!sm.type&&cnt>=pmax(b.dataset.v,sm.type)})});
+  if(!sm.kab&&sm.buyer&&sm.last){const o=sm.last==="us"?"them":"us",v=sIn(sm.last).value;if(v!==""&&sIn(o).value==="")sIn(o).placeholder=String(Math.max(0,T-num(v)))}
   const r=smartCalc();
-  $("sPrev").textContent=!sm.buyer?"اختر حكم أو صن فوق الفريق اللي شرى":r?.err?"الرقم أكبر من "+T:r?`النتيجة: لنا ${r.us} · لهم ${r.them}${r.lost?` (خسر ${sm.buyer==="us"?"لنا":"لهم"} الشراء)`:r.tie?" (تعادل)":""}`:"اكتب أوراق أي فريق";
+  $("sPrev").textContent=!sm.type?"اختر حكم أو صن فوق الفريق اللي شرى":r?.err?"الرقم أكبر من "+T:r?.kab?`كبوت ${sm.kab==="us"?"لنا":"لهم"}: لنا ${r.us} · لهم ${r.them}`:r?`النتيجة: لنا ${r.us} · لهم ${r.them}${r.lost?` (خسر ${sm.buyer==="us"?"لنا":"لهم"} الشراء)`:r.tie?" (تعادل)":""}`:"اكتب أوراق أي فريق";
 }
 $("eMode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;emode=b.dataset.e;try{localStorage.setItem("baloot.emode",emode)}catch(x){}renderSmart()});
 document.querySelectorAll(".seg.pick").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(sm.buyer===g.dataset.team&&sm.type===b.dataset.v){sm.buyer=sm.type=null}else{sm.buyer=g.dataset.team;sm.type=b.dataset.v}renderSmart()}));
+  if(sm.buyer===g.dataset.team&&sm.type===b.dataset.v){sm.buyer=sm.type=null}else{sm.buyer=g.dataset.team;sm.type=b.dataset.v;trimPr()}renderSmart()}));
 ["us","them"].forEach(k=>sIn(k).addEventListener("input",()=>{sm.last=k;renderSmart()}));
-document.querySelectorAll(".sq").forEach(q=>{q.innerHTML=[2,4,5,10,20].map(v=>`<button type="button" data-v="${v}">+${v}</button>`).join("");
-  q.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sm.pr[q.dataset.p].push(+b.dataset.v);renderSmart()})});
+document.querySelectorAll(".sq").forEach(q=>{q.innerHTML=Object.entries(PRJ).map(([k,v])=>`<button type="button" data-v="${k}">${v.n}</button>`).join("")+`<button type="button" class="kab" data-v="kab">كبوت</button>`;
+  q.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const tm=q.dataset.p,k=b.dataset.v;
+    if(k==="kab"){sm.kab=sm.kab===tm?null:tm;if(sm.kab&&!sm.type)toast("اختر حكم أو صن فوق");renderSmart();return}
+    if(!sm.type){toast("اختر حكم أو صن أول");return}
+    if(sm.pr[tm].filter(x=>x===k).length>=pmax(k,sm.type)){toast(pmax(k,sm.type)?"وصلت الحد لهالمشروع":"400 بس في الصن");return}
+    sm.pr[tm].push(k);renderSmart()})});
 $("smart").addEventListener("click",e=>{const b=e.target.closest(".pchip");if(!b)return;sm.pr[b.dataset.k].splice(+b.dataset.i,1);renderSmart()});
-function resetSmart(){sIn("us").value=sIn("them").value="";sm.pr={us:[],them:[]};sm.buyer=sm.type=sm.last=null;renderSmart()}
+function resetSmart(){sIn("us").value=sIn("them").value="";sm.pr={us:[],them:[]};sm.buyer=sm.type=sm.last=sm.kab=null;renderSmart()}
 $("handForm").addEventListener("submit",e=>{e.preventDefault();const g=games.get(cur);if(!g||g.status!=="live")return;
-  if(emode==="smart"){const r=smartCalc();if(!sm.buyer){toast("اختر مين شرى (حكم أو صن)");return}if(!r||r.err){toast(r?"الرقم أكبر من المجموع":"اكتب الأوراق أول");return}
-    const ng={...g,hands:[...(g.hands||[]),{a:r.us,b:r.them,t:Date.now(),smart:{type:sm.type,buyer:sm.buyer,pr:sm.pr,tie:r.tie}}]};judge(ng);saveGame(ng);
-    toast(`لنا ${r.us} · لهم ${r.them}${r.lost?" · خسر الشراء":r.tie?" · تعادل":""}`);resetSmart();render();return}
+  if(emode==="smart"){const r=smartCalc();if(!sm.type||(!sm.buyer&&!sm.kab)){toast("اختر مين شرى (حكم أو صن)");return}if(!r||r.err){toast(r?"الرقم أكبر من المجموع":"اكتب الأوراق أول");return}
+    const ng={...g,hands:[...(g.hands||[]),{a:r.us,b:r.them,t:Date.now(),smart:{type:sm.type,buyer:sm.buyer,pr:sm.pr,tie:!!r.tie,kab:sm.kab}}]};judge(ng);saveGame(ng);
+    toast(`لنا ${r.us} · لهم ${r.them}${r.kab?" · كبوت":r.lost?" · خسر الشراء":r.tie?" · تعادل":""}`);resetSmart();render();return}
   const a=num($("inUs").value),b=num($("inThem").value);
   if(!a&&!b){toast("اكتب النتيجة أول");$("inUs").focus();return}
   if(a>500||b>500){toast("الرقم كبير، تأكد منه");return}
