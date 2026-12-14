@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="البلوت">
-<meta name="description" content="Baloot score calculator in Arabic, like the Lana w Lahum app. Pick four players for two teams, enter each hand's points until one team reaches 152 and wins the game; a tie over 152 goes to the higher last hand or the buyer. Save the finished game to the shared record, undo the last hand. A team draw randomly pairs players into teams and matchups, a quick calculator starts without names, and a history view with player search sits behind a clock icon. Past games can be recorded with just the final score and date. A second tab ranks players with an Elo-style rating, wins, losses, win rate and recent form. Green card-table scoreboard with gold accents, made for phones.">
+<meta name="description" content="Baloot score calculator in Arabic, like the Lana w Lahum app. Pick four players for two teams, enter each hand's points until one team reaches 152 and wins the game; a tie over 152 goes to the higher last hand or the buyer. Save the finished game to the shared record, undo the last hand. A team draw randomly pairs players into teams and matchups, a quick calculator starts without names, and a history view with player search sits behind a clock icon. Past games can be recorded with just the final score and date. A second tab ranks players with a choice of four ranking methods (Elo, Wilson win rate, total wins, Glicko), showing wins, losses, win rate and recent form. Green card-table scoreboard with gold accents, made for phones.">
 <meta name="theme-color" content="#0f5a43">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
@@ -60,9 +60,9 @@ h2{font-size:18px;margin:0 0 12px}
 .board{background:linear-gradient(160deg,var(--felt),var(--felt2));color:#fff;border-radius:24px;padding:18px 16px;margin-bottom:14px;position:relative;overflow:hidden}
 .board::after{content:"♠ ♥ ♣ ♦";position:absolute;inset-inline-start:-8px;bottom:-26px;font-size:84px;opacity:.07;letter-spacing:8px;pointer-events:none}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;position:relative;z-index:1}
-.col .lbl{font-family:"Readex Pro";font-weight:700;font-size:20px}
+.col .lbl{font-family:"Readex Pro";font-weight:700;font-size:16px}
 .col .names{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.col .tot{font-family:"Readex Pro";font-size:64px;font-weight:700;line-height:1;margin:10px 0 8px}
+.col .tot{font-family:"Readex Pro";font-size:44px;font-weight:700;line-height:1;margin:8px 0 6px}
 .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:9px;background:var(--gold);transition:width .3s}
 .col .need{font-size:13px;opacity:.85;margin-top:6px}
@@ -70,17 +70,19 @@ h2{font-size:18px;margin:0 0 12px}
 .entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .entry label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
 .entry .us{color:var(--us)}.entry .them{color:var(--them)}
-.entry input{font-family:"Readex Pro";font-size:28px;text-align:center;min-height:64px}
-.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.quick button{min-height:36px;padding:0 10px;font-size:14px;border-radius:10px;flex:1}
+.entry input{font-family:"Readex Pro";font-size:22px;text-align:center;min-height:52px}
+.quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:6px}
+.quick button{min-height:46px;padding:3px 2px;font-size:16px;border-radius:10px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.quick button{grid-column:span 2}.quick button:nth-child(n+4){grid-column:span 3}
+.quick button small{white-space:nowrap;font-size:12px;font-weight:400;color:var(--mute);font-family:"IBM Plex Sans Arabic",sans-serif}
 .acts{display:flex;gap:10px;margin-top:12px}.acts .pri{flex:1;font-size:18px;min-height:56px}
 .hands{width:100%;border-collapse:collapse;font-family:"Readex Pro";text-align:center}
 .hands th{font-size:13px;color:var(--mute);font-weight:400;padding:4px}
-.hands td{padding:8px 4px;border-top:1px solid var(--line);font-size:18px}
+.hands td{padding:6px 4px;border-top:1px solid var(--line);font-size:16px}
 .hands td small{display:block;font-size:12px;color:var(--mute)}
 .hands td.n{color:var(--mute);font-size:14px;width:40px}
 .win{text-align:center;background:var(--gold);color:#2a1d00;border-radius:20px;padding:18px;margin-bottom:14px}
-.win h2{font-size:28px;margin:0 0 4px}
+.win h2{font-size:22px;margin:0 0 4px}
 .win .acts button{background:#2a1d00;color:var(--gold)}
 .win .acts .ghost{background:transparent;color:#2a1d00;border-color:#2a1d0055}
 .top{display:flex;gap:8px;margin-bottom:12px}.top button{min-height:44px;font-size:15px}
@@ -139,12 +141,18 @@ header .icon.on{background:var(--gold);color:#2a1d00}
 .crown{vertical-align:middle}
 .hero{background:linear-gradient(160deg,#2a1d00,#5a4100);color:#fff;border-radius:22px;padding:18px;margin-bottom:14px;text-align:center}
 .hero small{display:flex;justify-content:center;align-items:center;gap:6px;color:var(--gold);font-weight:600;font-size:15px}
-.hero b{display:block;font-family:"Readex Pro";font-size:32px;line-height:1.2;margin:6px 0}
+.hero b{display:block;font-family:"Readex Pro";font-size:26px;line-height:1.2;margin:6px 0}
 .hero span{opacity:.85;font-size:14px}
 .hero.prince{background:linear-gradient(160deg,var(--felt),var(--felt2))}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .mnav b{font-family:"Readex Pro";font-size:18px}.mnav button{width:48px;padding:0;font-size:22px}
 .rt.up,.rt.dn{font-size:22px}
+.method b{font-size:14px}
+.mchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.mchips button{min-height:44px;padding:0 4px;font-size:14px;background:var(--soft)}
+.mchips button.on{background:var(--felt);color:#fff}
+.method p{margin:0}
+@media (max-width:380px){.mchips{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -184,7 +192,7 @@ header .icon.on{background:var(--gold);color:#2a1d00}
     </div>
     <div class="acts"><button class="pri" id="drawBtn" hidden disabled>دق الولد</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
   </div>
-  <p class="muted" style="text-align:center">الإصدار 1.3</p>
+  <p class="muted" style="text-align:center">الإصدار 1.4</p>
 </section>
 
 <section id="hist" hidden>
@@ -222,6 +230,7 @@ header .icon.on{background:var(--gold);color:#2a1d00}
 
 <section id="rank" hidden>
   <div class="mode" id="rMode"><button type="button" data-r="all" class="on">التصنيف العام</button><button type="button" data-r="month">التصنيف الشهري</button></div>
+  <div class="card method"><b>طريقة التصنيف</b><div class="mchips" id="rMethod"></div><p class="muted" id="rInfo"></p></div>
   <div id="rAll">
   <div id="king"></div>
   <div class="podium" id="podium"></div>
@@ -234,9 +243,8 @@ header .icon.on{background:var(--gold);color:#2a1d00}
     <div class="card"><h2>ترتيب الشهر</h2><div id="mList"></div><p class="muted" id="mEmpty" hidden>ما فيه صكات محفوظة في هالشهر.</p></div>
   </div>
   <details class="card"><summary>كيف ينحسب التصنيف؟</summary>
-  <p>كل لاعب يبدأ بـ <b>1000</b> نقطة. بعد كل صكة محفوظة، الفريق الفايز ياخذ نقاط من الفريق الخسران.</p>
-  <p>عدد النقاط يعتمد على قوة الخصم: إذا فزت على فريق أقوى منك تاخذ نقاط أكثر (لين 32)، وإذا فزت على فريق أضعف تاخذ أقل. نفس الشي في الخسارة.</p>
-  <p>قوة الفريق = متوسط نقاط اللاعبين الاثنين، وكل لاعب في الفريق ياخذ نفس التغيير. اللاعب ما يدخل الترتيب إلا بعد ٣ صكات. والأول في الترتيب لقبه <b>كنج البلوت</b>.</p><p><b>التصنيف الشهري:</b> مجموع النقاط اللي كسبها أو خسرها اللاعب في صكات الشهر نفسه. الأول لقبه <b>أمير الشهر</b>.</p></details>
+  <p>كل الطرق تحسب الفوز والخسارة بس، وما يهم فرق النقاط داخل الصكة. وفي إيلو وجليكو، قوة الفريق = متوسط اللاعبين الاثنين.</p>
+  <p>الأول في التصنيف العام لقبه <b>كنج البلوت</b>.</p><p><b>التصنيف الشهري:</b> نفس الطريقة المختارة بس على صكات الشهر نفسه (وفي إيلو يطلع كم كسب أو خسر في الشهر). الأول لقبه <b>أمير الشهر</b>.</p></details>
 </section>
 </main>
 <div id="toast"></div>
@@ -400,7 +408,7 @@ function renderGame(){
   $("handForm").hidden=done||tie;$("cancelBtn").hidden=!!g.saved;
   const hs=g.hands||[];$("handsCard").hidden=!hs.length;
   let ra=0,rb=0;const rows=hs.map((h,i)=>{ra+=h.a;rb+=h.b;return `<tr><td>${h.a}<small>${ra}</small></td><td class="n">${i+1}</td><td>${h.b}<small>${rb}</small></td></tr>`});
-  $("handsBody").innerHTML=rows.reverse().join("");
+  $("handsBody").innerHTML=rows.join("");
   $("undoBtn").disabled=!hs.length;
 }
 const num=v=>{v=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g,"");return v?parseInt(v,10):0};
@@ -426,52 +434,71 @@ $("winBox").addEventListener("click",e=>{
   if(e.target.id==="again"){const g=games.get(cur);const n={id:uid(),us:g.us,them:g.them,hands:[],status:"live",winner:null,ta:0,tb:0,createdAt:Date.now(),updatedAt:Date.now()};saveGame(n);open(n.id)}});
 $("backBtn").addEventListener("click",()=>{view="home";cur=null;saveLocal();render()});
 $("cancelBtn").addEventListener("click",async()=>{if(!await ask("تبي تلغي هذي الصكة وتحذفها؟"))return;games.delete(cur);del("games/"+cur);cur=null;view="home";saveLocal();render()});
-document.querySelectorAll(".quick").forEach(q=>{q.innerHTML=[16,26,"+10"].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join("");
-  q.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const inp=$(q.dataset.t),v=b.dataset.v;inp.value=v==="+10"?num(inp.value)+10:v;inp.focus()})});
+const PROJ=[[2,"سرا حكم"],[4,"سرا صن"],[5,"50 حكم"],[10,"100 حكم"],[20,"100 صن"]];
+document.querySelectorAll(".quick").forEach(q=>{q.innerHTML=PROJ.map(([v,l])=>`<button type="button" data-v="${v}" aria-label="أضف ${v} ${l}">+${v}<small>${l}</small></button>`).join("");
+  q.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const inp=$(q.dataset.t);inp.value=num(inp.value)+(+b.dataset.v);inp.focus()})});
 $("inUs").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("inThem").value){e.preventDefault();$("inThem").focus()}});
 
 let tab="play";
 function setTab(t){tab=t;$("tabPlay").classList.toggle("on",t==="play");$("tabRank").classList.toggle("on",t==="rank");$("histBtn").classList.toggle("on",t==="hist");render();scrollTo(0,0)}
 $("histBtn").addEventListener("click",()=>setTab(tab==="hist"?"play":"hist"));
 $("tabPlay").addEventListener("click",()=>setTab("play"));$("tabRank").addEventListener("click",()=>setTab("rank"));
-const MIN=3,K=32,BASE=1000;
+const K=32,BASE=1000;
 const mkey=ms=>{const d=new Date(ms);return d.getFullYear()*12+d.getMonth()};
-let months=new Map();
-function ratings(){
-  months=new Map();const mget=(k,id)=>{if(!months.has(k))months.set(k,new Map());const m=months.get(k);if(!m.has(id))m.set(id,{id,gain:0,g:0,w:0,form:[]});return m.get(id)};
-  const r=new Map(),get=id=>{if(!r.has(id))r.set(id,{id,rt:BASE,g:0,w:0,form:[],last:0});return r.get(id)};
-  const list=[...games.values()].filter(g=>g.saved&&g.status==="done"&&full(g)).sort((x,y)=>when(x)-when(y));
-  list.forEach(g=>{const A=g.us.map(get),B=g.them.map(get);
-    const ra=(A[0].rt+A[1].rt)/2,rb=(B[0].rt+B[1].rt)/2,ea=1/(1+10**((rb-ra)/400)),sa=g.winner==="us"?1:0,d=K*(sa-ea);
-    A.forEach(p=>{p.rt+=d;p.last=d;p.g++;p.w+=sa;p.form.push(sa)});B.forEach(p=>{p.rt-=d;p.last=-d;p.g++;p.w+=1-sa;p.form.push(1-sa)});
-    const k=mkey(when(g));g.us.forEach(id=>{const m=mget(k,id);m.gain+=d;m.g++;m.w+=sa;m.form.push(sa)});g.them.forEach(id=>{const m=mget(k,id);m.gain-=d;m.g++;m.w+=1-sa;m.form.push(1-sa)})});
-  return[...r.values()].map(p=>({...p,rt:Math.round(p.rt),last:Math.round(p.last)})).sort((a,b)=>b.rt-a.rt||b.w-a.w)}
+const METHODS={
+  elo:{name:"إيلو",min:3,info:"مثل تصنيف الشطرنج. الكل يبدأ بـ 1000، والفايز ياخذ نقاط من الخسران. الفوز على فريق أقوى يعطيك نقاط أكثر (لين 32). يدخل الترتيب بعد ٣ صكات."},
+  wilson:{name:"نسبة الفوز",min:1,info:"ترتيب حسب نسبة الفوز، بس بعد ما ننزلها شوي حسب عدد الصكات (طريقة ويلسون). يعني اللي فاز ٣ من ٣ ما يطلع فوق اللي فاز ١٥ من ١٨، لأن الثقة بنسبته أقل. الرقم من 100."},
+  wins:{name:"عدد الفوز",min:1,info:"مثل الدوري: كل صكة تفوزها تنحسب لك فوز، والأكثر فوز هو الأول. إذا تساووا، الأعلى في نسبة الفوز."},
+  glicko:{name:"جليكو",min:1,info:"نسخة متطورة من إيلو تحسب كمان مدى الثقة في تقييم كل لاعب. اللاعب الجديد عنده هامش شك كبير، ويقل كل ما لعب أكثر. الرقم = التقييم ناقص هامش الشك، فما يطلع أحد فوق إلا إذا تأكدنا من مستواه."}
+};
+let method="elo";try{const m=localStorage.getItem("baloot.method");if(METHODS[m])method=m}catch(e){}
+function wilson(w,n){if(!n)return 0;const z=1.645,p=w/n,z2=z*z;return (p+z2/(2*n)-z*Math.sqrt((p*(1-p)+z2/(4*n))/n))/(1+z2/n)}
+function compute(m,list){
+  const r=new Map(),get=id=>{if(!r.has(id))r.set(id,{id,g:0,w:0,form:[],rt:BASE,last:0,gr:1500,rd:350});return r.get(id)};
+  const q=Math.log(10)/400,gf=rd=>1/Math.sqrt(1+3*q*q*rd*rd/(Math.PI**2));
+  list.forEach(g=>{const A=g.us.map(get),B=g.them.map(get),sa=g.winner==="us"?1:0;
+    const ra=(A[0].rt+A[1].rt)/2,rb=(B[0].rt+B[1].rt)/2,ea=1/(1+10**((rb-ra)/400)),d=K*(sa-ea);
+    const comp=T=>({r:(T[0].gr+T[1].gr)/2,rd:Math.sqrt((T[0].rd**2+T[1].rd**2)/2)}),cA=comp(A),cB=comp(B);
+    const gl=(p,o,s)=>{const gg=gf(o.rd),E=1/(1+10**(-gg*(p.gr-o.r)/400)),d2=1/(q*q*gg*gg*E*(1-E)),den=1/(p.rd**2)+1/d2;return{gr:p.gr+q/den*gg*(s-E),rd:Math.max(30,Math.sqrt(1/den))}};
+    const upd=(T,o,s,dd)=>T.map(p=>[p,gl(p,o,s)]).forEach(([p,n])=>{p.gr=n.gr;p.rd=n.rd;p.rt+=dd;p.last=dd;p.g++;p.w+=s;p.form.push(s)});
+    upd(A,cB,sa,d);upd(B,cA,1-sa,-d)});
+  return[...r.values()].map(p=>{const pct=Math.round(p.w/p.g*100);let v,show,sub="";
+    if(m==="elo"){v=p.rt;show=Math.round(p.rt);sub=(p.last>=0?"+":"")+Math.round(p.last)}
+    else if(m==="wilson"){v=wilson(p.w,p.g);show=Math.round(v*100);sub="من 100"}
+    else if(m==="wins"){v=p.w+pct/1000-p.g/1e6;show=p.w;sub="فوز"}
+    else{v=p.gr-2*p.rd;show=Math.round(v);sub=Math.round(p.gr)+" ± "+Math.round(2*p.rd)}
+    return{...p,pct,v,show,sub,ok:p.g>=METHODS[m].min}}).sort((a,b)=>b.v-a.v||b.w-a.w)}
+const saved=()=>[...games.values()].filter(g=>g.saved&&g.status==="done"&&full(g)).sort((x,y)=>when(x)-when(y));
 let rmode="all",mon=mkey(Date.now());
 const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const CROWN=`<svg class="crown" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#e9b949" d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/><rect x="5" y="19" width="14" height="2" rx="1" fill="#e9b949"/></svg>`;
 $("rMode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rmode=b.dataset.r;$("rMode").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render()});
+$("rMethod").innerHTML=Object.entries(METHODS).map(([k,v])=>`<button type="button" data-k="${k}">${v.name}</button>`).join("");
+$("rMethod").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;method=b.dataset.k;try{localStorage.setItem("baloot.method",method)}catch(x){}render()});
 $("mPrev").addEventListener("click",()=>{mon--;render()});$("mNext").addEventListener("click",()=>{if(mon<mkey(Date.now()))mon++;render()});
+const stats=p=>`<div class="st"><span>${p.g} صكة</span><span>${p.w} فوز · ${p.g-p.w} خسارة</span><span>${p.pct}%</span><span class="form">${p.form.slice(-5).map(f=>`<i class="${f?"w":""}"></i>`).join("")}</span></div>`;
+function val(p,monthly){if(monthly&&method==="elo"){const g=Math.round(p.rt-BASE);return`<div class="rt ${g>=0?"up":"dn"}">${g>0?"+":""}${g}<small>نقطة</small></div>`}
+  return`<div class="rt">${p.show}<small class="${method==="elo"?(p.last>=0?"up":"dn"):""}">${esc(p.sub)}</small></div>`}
+const headline=(p,monthly)=>monthly&&method==="elo"?((p.rt>=BASE?"+":"")+Math.round(p.rt-BASE)+" نقطة"):(p.show+" "+(method==="wins"?"فوز":method==="wilson"?"من 100":"نقطة"));
 function renderMonth(){
   $("mLabel").textContent=MN[mon%12]+" "+Math.floor(mon/12);$("mNext").disabled=mon>=mkey(Date.now());
-  const m=[...(months.get(mon)||new Map()).values()].map(p=>({...p,gain:Math.round(p.gain)})).sort((a,b)=>b.gain-a.gain||b.w-a.w||a.g-b.g);
+  const m=compute(method,saved().filter(g=>mkey(when(g))===mon));
   $("mEmpty").hidden=m.length>0;
-  $("mList").innerHTML=m.map((p,i)=>`<div class="rk ${i<3?"top":""}"><div class="pos">${i+1}</div><div class="nm">${esc(pname(p.id))}${i===0?' <span class="title">أمير الشهر</span>':""}</div>
-    <div class="st"><span>${p.g} صكة</span><span>${p.w} فوز · ${p.g-p.w} خسارة</span><span>${Math.round(p.w/p.g*100)}%</span><span class="form">${p.form.slice(-5).map(f=>`<i class="${f?"w":""}"></i>`).join("")}</span></div>
-    <div class="rt ${p.gain>=0?"up":"dn"}">${p.gain>0?"+":""}${p.gain}<small>نقطة</small></div></div>`).join("");
-  $("prince").innerHTML=m.length?`<div class="hero prince"><small>أمير شهر ${MN[mon%12]}</small><b>${esc(pname(m[0].id))}</b><span>${m[0].gain>0?"+":""}${m[0].gain} نقطة · ${m[0].w} فوز من ${m[0].g}</span></div>`:"";
+  $("mList").innerHTML=m.map((p,i)=>`<div class="rk ${i<3?"top":""}"><div class="pos">${i+1}</div><div class="nm">${esc(pname(p.id))}${i===0?' <span class="title">أمير الشهر</span>':""}</div>${stats(p)}${val(p,true)}</div>`).join("");
+  $("prince").innerHTML=m.length?`<div class="hero prince"><small>أمير شهر ${MN[mon%12]}</small><b>${esc(pname(m[0].id))}</b><span>${headline(m[0],true)} · ${m[0].w} فوز من ${m[0].g}</span></div>`:"";
 }
 function renderRank(){
-  const all=ratings(),ok=all.filter(p=>p.g>=MIN),nw=all.filter(p=>p.g<MIN);
-  const row=(p,i,top)=>`<div class="rk ${top&&i<3?"top":""}"><div class="pos">${top?i+1:"–"}</div><div class="nm">${esc(pname(p.id))}${top&&i===0?' <span class="title">'+CROWN+' كنج البلوت</span>':""}</div>
-    <div class="st"><span>${p.g} صكة</span><span>${p.w} فوز · ${p.g-p.w} خسارة</span><span>${Math.round(p.w/p.g*100)}%</span><span class="form">${p.form.slice(-5).map(f=>`<i class="${f?"w":""}"></i>`).join("")}</span></div>
-    <div class="rt">${p.rt}<small class="${p.last>=0?"up":"dn"}">${p.last>=0?"+":""}${p.last}</small></div></div>`;
+  $("rMethod").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===method));
+  $("rInfo").textContent=METHODS[method].info;
+  const all=compute(method,saved()),ok=all.filter(p=>p.ok),nw=all.filter(p=>!p.ok);
+  const row=(p,i,top)=>`<div class="rk ${top&&i<3?"top":""}"><div class="pos">${top?i+1:"–"}</div><div class="nm">${esc(pname(p.id))}${top&&i===0?' <span class="title">'+CROWN+' كنج البلوت</span>':""}</div>${stats(p)}${val(p,false)}</div>`;
   $("rankList").innerHTML=ok.map((p,i)=>row(p,i,true)).join("");
   $("rankEmpty").hidden=ok.length>0;if(!ok.length&&nw.length)$("rankEmpty").textContent="للحين ما فيه أحد لعب ٣ صكات محفوظة.";
   $("newbies").hidden=!nw.length;$("newList").innerHTML=nw.map(p=>row(p,0,false)).join("");
   const t=ok.slice(0,3),order=[1,0,2];
   $("podium").hidden=t.length<3;
-  $("podium").innerHTML=t.length<3?"":order.map(i=>`<div class="p${i+1}"><b>${i?i+1:CROWN.replace('width="22" height="22"','width="34" height="34"')}</b><span>${esc(pname(t[i].id))}</span><small>${t[i].rt}</small></div>`).join("");
-  $("king").innerHTML=ok.length?`<div class="hero"><small>${CROWN} كنج البلوت</small><b>${esc(pname(ok[0].id))}</b><span>${ok[0].rt} نقطة · ${ok[0].w} فوز من ${ok[0].g}</span></div>`:"";
+  $("podium").innerHTML=t.length<3?"":order.map(i=>`<div class="p${i+1}"><b>${i?i+1:CROWN.replace('width="22" height="22"','width="34" height="34"')}</b><span>${esc(pname(t[i].id))}</span><small>${esc(String(t[i].show))}</small></div>`).join("");
+  $("king").innerHTML=ok.length?`<div class="hero"><small>${CROWN} كنج البلوت</small><b>${esc(pname(ok[0].id))}</b><span>${headline(ok[0],false)} · ${ok[0].w} فوز من ${ok[0].g}</span></div>`:"";
   $("rAll").hidden=rmode!=="all";$("rMonth").hidden=rmode!=="month";if(rmode==="month")renderMonth();
 }
 function render(){$("home").hidden=tab!=="play"||view!=="home";$("game").hidden=tab!=="play"||view!=="game";$("rank").hidden=tab!=="rank";$("hist").hidden=tab!=="hist";if(tab==="hist")renderHist();else if(tab==="rank")renderRank();else if(view==="home")renderHome();else renderGame();if(!db)saveLocal()}
