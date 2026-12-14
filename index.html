@@ -167,6 +167,7 @@ h2.sec{margin:4px 2px 10px}
 .h2h{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:8px}
 .h2h b{display:block;font-family:"Readex Pro";font-size:44px;line-height:1}.h2h span{font-weight:600}.h2h small{color:var(--mute)}
 #mSum{margin-bottom:0}
+.gtag{font-size:11px;color:var(--mute);font-weight:400}.mgb{display:flex;gap:6px;flex:none}
 .link{background:none;min-height:40px;padding:0;color:var(--mute);font-size:14px;font-weight:500;text-decoration:underline;margin-top:4px}
 .mg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.mg:first-child{border-top:0}
 .mg button{min-height:40px;font-size:14px;padding:0 14px}
@@ -197,6 +198,7 @@ h2.sec{margin:4px 2px 10px}
     <form class="addrow" id="addForm">
       <input id="newName" placeholder="اسم لاعب جديد" maxlength="24" autocomplete="off">
       <button type="submit">أضف</button>
+      <button type="button" class="ghost" id="addGuest">ضيف</button>
     </form>
     <button type="button" class="link" id="manageBtn">إدارة الأسماء</button>
     <div id="drawOut"></div>
@@ -210,12 +212,12 @@ h2.sec{margin:4px 2px 10px}
     </div>
     <div class="acts"><button class="pri" id="drawBtn" hidden disabled>دق الولد</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
   </div>
-  <p class="muted" style="text-align:center">الإصدار 2.1</p>
+  <p class="muted" style="text-align:center">الإصدار 2.2</p>
 </section>
 
 <section id="manage" hidden>
   <div class="top"><button class="ghost" id="mgBack">→ رجوع</button></div>
-  <div class="card"><h2>إدارة الأسماء</h2><p class="muted">حذف الاسم يخفيه من قائمة الاختيار والتصنيف بس. صكاته تبقى محفوظة في السجل، وتقدر ترجعه بأي وقت.</p><div id="mgList"></div></div>
+  <div class="card"><h2>إدارة الأسماء</h2><p class="muted"><b>الضيف</b> يلعب وتنحفظ صكاته، بس ما يطلع في التصنيف. <b>والحذف</b> يخفي الاسم من قائمة الاختيار والتصنيف بس. صكاته تبقى محفوظة في السجل، وتقدر ترجعه بأي وقت.</p><div id="mgList"></div></div>
   <div class="card" id="mgHidBox" hidden><h2>الأسماء المحذوفة</h2><div id="mgHid"></div></div>
 </section>
 
@@ -348,9 +350,9 @@ function renderHome(){
     return `<button type="button" class="slot ${cls}" data-s="${i}"><span>${id?esc(pname(id)):"لاعب "+(i%2+1)}</span>${id?"<b>×</b>":""}</button>`};
   $("teamsBox").hidden=drawM;
   $("slotsUs").innerHTML=slotHtml(0)+slotHtml(1);$("slotsThem").innerHTML=slotHtml(2)+slotHtml(3);
-  const list=active_().sort((x,y)=>(y.used||0)-(x.used||0)||x.name.localeCompare(y.name,"ar"));
-  $("chips").innerHTML=list.length?list.map(p=>drawM?`<button type="button" class="chip ${pool.has(p.id)?"sel":""}" data-p="${esc(p.id)}">${esc(p.name)}</button>`
-    :`<button type="button" class="chip" data-p="${esc(p.id)}" ${taken.has(p.id)?"disabled":""}>${esc(p.name)}</button>`).join(""):`<span class="muted">ما فيه لاعبين محفوظين للحين. اكتب أول اسم تحت.</span>`;
+  const list=active_().sort((x,y)=>(!!x.guest-!!y.guest)||(y.used||0)-(x.used||0)||x.name.localeCompare(y.name,"ar"));
+  $("chips").innerHTML=list.length?list.map(p=>drawM?`<button type="button" class="chip ${pool.has(p.id)?"sel":""}" data-p="${esc(p.id)}">${esc(p.name)}${p.guest?' <small class="gtag">ضيف</small>':""}</button>`
+    :`<button type="button" class="chip" data-p="${esc(p.id)}" ${taken.has(p.id)?"disabled":""}>${esc(p.name)}${p.guest?' <small class="gtag">ضيف</small>':""}</button>`).join(""):`<span class="muted">ما فيه لاعبين محفوظين للحين. اكتب أول اسم تحت.</span>`;
   $("pastSave").disabled=slots.some(s=>!s);
   $("drawBtn").disabled=pool.size<4;$("drawBtn").textContent=pool.size<4?"دق الولد (اختر "+(4-pool.size)+" بعد)":"دق الولد ("+pool.size+" لاعبين)";
   $("startBtn").textContent=slots.some(Boolean)?"ابدأ الصكة بهالفريقين":"ابدأ الصكة";
@@ -369,13 +371,15 @@ $("teamsBox").addEventListener("click",e=>{const b=e.target.closest(".slot");if(
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;
   if(mode==="draw"){const id=b.dataset.p;pool.has(id)?pool.delete(id):pool.add(id);render()}else pick(b.dataset.p)});
 function pick(pid){slots[active]=pid;const nx=slots.findIndex(s=>!s);active=nx<0?active:nx;render()}
-$("addForm").addEventListener("submit",e=>{e.preventDefault();const n=$("newName").value.trim().replace(/\s+/g," ");if(!n)return;
+$("addGuest").addEventListener("click",()=>addName(true));
+$("addForm").addEventListener("submit",e=>{e.preventDefault();addName(false)});
+function addName(guest){const n=$("newName").value.trim().replace(/\s+/g," ");if(!n){toast("اكتب الاسم أول");$("newName").focus();return}
   const ex=[...players.values()].find(p=>p.name.toLowerCase()===n.toLowerCase());
   const use=id=>{if(mode==="draw"){pool.add(id);render()}else if(!slots.includes(id))pick(id)};
   if(ex){$("newName").value="";if(ex.hidden){savePlayer({...ex,hidden:false});toast("رجعنا "+ex.name+" للقائمة")}else toast("الاسم موجود، اخترناه لك");use(ex.id);return}
-  const p=newPlayer(n);$("newName").value="";use(p.id);toast("انحفظ "+n)});
+  const p=newPlayer(n,guest);$("newName").value="";use(p.id);toast(guest?"انضاف "+n+" كضيف (ما يدخل التصنيف)":"انحفظ "+n)}
 function savePlayer(p){players.set(p.id,p);const{id,...body}=p;write("players/"+id,JSON.parse(JSON.stringify(body)))}
-function newPlayer(n){const p={id:uid(),name:n,createdAt:Date.now(),used:0};savePlayer(p);return p}
+function newPlayer(n,guest){const p={id:uid(),name:n,createdAt:Date.now(),used:0};if(guest)p.guest=true;savePlayer(p);return p}
 const active_=()=>[...players.values()].filter(p=>!p.hidden);
 function startGame(us,them){const g={id:uid(),us,them,hands:[],status:"live",winner:null,ta:0,tb:0,createdAt:Date.now(),updatedAt:Date.now()};bump([...us,...them]);saveGame(g);open(g.id)}
 $("startBtn").addEventListener("click",()=>{startGame(slots.slice(0,2),slots.slice(2));slots.fill(null);active=0});
@@ -488,7 +492,7 @@ function compute(m,list){
     const ra=(A[0].rt+A[1].rt)/2,rb=(B[0].rt+B[1].rt)/2,ea=1/(1+10**((rb-ra)/400)),d=K*(sa-ea);
     const upd=(T,s,dd)=>T.forEach(p=>{p.rt+=dd;p.peak=Math.max(p.peak,p.rt);p.last=dd;p.g++;p.w+=s;p.form.push(s)});
     upd(A,sa,d);upd(B,1-sa,-d)});
-  return[...r.values()].map(p=>({...p,pct:Math.round(p.w/p.g*100),v:p.rt,show:Math.round(p.rt),sub:(p.last>=0?"+":"")+Math.round(p.last),ok:p.g>=METHODS.elo.min})).filter(p=>!players.get(p.id)?.hidden).sort((a,b)=>b.v-a.v||b.w-a.w)}
+  return[...r.values()].map(p=>({...p,pct:Math.round(p.w/p.g*100),v:p.rt,show:Math.round(p.rt),sub:(p.last>=0?"+":"")+Math.round(p.last),ok:p.g>=METHODS.elo.min})).filter(p=>{const q=players.get(p.id);return!q?.hidden&&!q?.guest}).sort((a,b)=>b.v-a.v||b.w-a.w)}
 const saved=()=>[...games.values()].filter(g=>g.saved&&g.status==="done"&&full(g)).sort((x,y)=>when(x)-when(y));
 let rmode="all",mon=mkey(Date.now());
 const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
@@ -524,7 +528,7 @@ function renderRank(){
 /* ---------- streaks, players, head-to-head, monthly summary, share ---------- */
 function streak(form){if(!form.length)return{n:0,w:1};const last=form[form.length-1];let n=0;for(let i=form.length-1;i>=0&&form[i]===last;i--)n++;return{n,w:last}}
 function streakTag(form){const s=streak(form);if(s.w&&s.n>=2)return`<span class="fire">🔥 ${s.n} ورا بعض</span>`;if(!s.w&&s.n>=3)return`<span class="cold">خسر ${s.n} ورا بعض</span>`;return""}
-function pairs(list){const m=new Map();list.forEach(g=>[[g.us,g.winner==="us"],[g.them,g.winner==="them"]].forEach(([t,won])=>{const k=[...t].sort().join("|");if(!m.has(k))m.set(k,{ids:[...t].sort(),g:0,w:0});const r=m.get(k);r.g++;r.w+=won?1:0}));return[...m.values()]}
+function pairs(list){const m=new Map();list.forEach(g=>[[g.us,g.winner==="us"],[g.them,g.winner==="them"]].forEach(([t,won])=>{if(t.some(x=>players.get(x)?.guest))return;const k=[...t].sort().join("|");if(!m.has(k))m.set(k,{ids:[...t].sort(),g:0,w:0});const r=m.get(k);r.g++;r.w+=won?1:0}));return[...m.values()]}
 const best=arr=>arr.sort((a,b)=>b.w/b.g-a.w/a.g||b.w-a.w||b.g-a.g)[0];
 let pview=null;
 function playerData(id){
@@ -602,7 +606,7 @@ async function shareGame(g){
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="baloot.png";document.body.appendChild(a);a.click();a.remove();toast("نزلت الصورة، أرسلها للقروب")}
 function renderManage(){
   const cnt=id=>saved().filter(g=>[...(g.us||[]),...(g.them||[])].includes(id)).length;
-  const row=(p,act)=>`<div class="mg"><span>${esc(p.name)} <small class="muted">${cnt(p.id)} صكة</small></span><button type="button" class="${act==="del"?"ghost":"pri"}" data-${act}="${esc(p.id)}">${act==="del"?"حذف":"إرجاع"}</button></div>`;
+  const row=(p,act)=>`<div class="mg"><span>${esc(p.name)}${p.guest?' <small class="gtag">ضيف</small>':""} <small class="muted">${cnt(p.id)} صكة</small></span><span class="mgb">${act==="del"?`<button type="button" class="ghost" data-gt="${esc(p.id)}">${p.guest?"خله أساسي":"خله ضيف"}</button>`:""}<button type="button" class="${act==="del"?"ghost":"pri"}" data-${act}="${esc(p.id)}">${act==="del"?"حذف":"إرجاع"}</button></span></div>`;
   const a=active_().sort((x,y)=>x.name.localeCompare(y.name,"ar")),h=[...players.values()].filter(p=>p.hidden);
   $("mgList").innerHTML=a.map(p=>row(p,"del")).join("")||'<p class="muted">ما فيه أسماء.</p>';
   $("mgHidBox").hidden=!h.length;$("mgHid").innerHTML=h.map(p=>row(p,"res")).join("");
@@ -610,7 +614,8 @@ function renderManage(){
 $("manageBtn").addEventListener("click",()=>setTab("manage"));$("mgBack").addEventListener("click",()=>setTab("play"));
 function askDel(p){return new Promise(r=>{const d=$("dlgDel"),inp=$("ddIn");$("ddMsg").textContent=`عشان تحذف "${p.name}"، اكتب اسمه بالضبط:`;inp.value="";inp.placeholder=p.name;$("ddYes").disabled=true;
   inp.oninput=()=>{$("ddYes").disabled=inp.value.trim()!==p.name};const done=v=>{d.close();r(v)};$("ddYes").onclick=()=>done(true);$("ddNo").onclick=()=>done(false);d.showModal();inp.focus()})}
-$("manage").addEventListener("click",async e=>{const d=e.target.closest("[data-del]"),rs=e.target.closest("[data-res]");
+$("manage").addEventListener("click",async e=>{const d=e.target.closest("[data-del]"),rs=e.target.closest("[data-res]"),gt=e.target.closest("[data-gt]");
+  if(gt){const p=players.get(gt.dataset.gt);if(p){savePlayer({...p,guest:!p.guest});render();toast(p.guest?p.name+" صار لاعب أساسي":p.name+" صار ضيف")}}
   if(d){const p=players.get(d.dataset.del);if(!p||!await askDel(p))return;savePlayer({...p,hidden:true});slots.forEach((x,i)=>{if(x===p.id)slots[i]=null});pool.delete(p.id);render();toast("انحذف "+p.name+"، وتقدر ترجعه من تحت")}
   if(rs){const p=players.get(rs.dataset.res);if(p){savePlayer({...p,hidden:false});render();toast("رجع "+p.name)}}});
 function render(){$("manage").hidden=tab!=="manage";if(tab==="manage"){["home","game","rank","hist"].forEach(k=>$(k).hidden=true);renderManage();return}
