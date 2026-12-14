@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="البلوت">
-<meta name="description" content="Baloot score calculator in Arabic, like the Lana w Lahum app. Pick four players for two teams, enter each hand's points until one team reaches 152 and wins the game; a tie over 152 goes to the higher last hand or the buyer. Save the finished game to the shared record, undo the last hand. A team draw randomly pairs players into teams and matchups, a quick calculator starts without names, and a history view with player search sits behind a clock icon. Past games can be recorded with just the final score and date. A second tab ranks players with an Elo-style rating, showing wins, losses, win rate, streaks and recent form; each player has a page with best and worst partner and nemesis, plus head-to-head records, a monthly summary and a shareable result image. Green card-table scoreboard with gold accents, made for phones.">
+<meta name="description" content="Baloot score calculator in Arabic, like the Lana w Lahum app. Pick four players for two teams, enter each hand's points until one team reaches 152 and wins the game; a tie over 152 goes to the higher last hand or the buyer. Save the finished game to the shared record, undo the last hand. A team draw randomly pairs players into teams and matchups, a quick calculator starts without names, and a history view with player search sits behind a clock icon. Past games can be recorded with just the final score and date. A second tab ranks players with an Elo-style rating, showing wins, losses, win rate, streaks and recent form; each player has a page with best and worst partner and nemesis, plus head-to-head records, all-time and monthly stats and a shareable result image. Green card-table scoreboard with gold accents, made for phones.">
 <meta name="theme-color" content="#0f5a43">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
@@ -157,6 +157,7 @@ header .icon.on{background:var(--gold);color:#2a1d00}
 .fire{color:#c2410c;font-weight:600}.cold{color:var(--them)}
 .hero .fire{color:#ffd27a}.hero .cold{color:#ffb3bf}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+h2.sec{margin:4px 2px 10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 .stat small{display:block;color:var(--mute);font-size:13px}.stat b{display:block;font-family:"Readex Pro";font-size:18px;margin:2px 0}.stat span{font-size:13px;color:var(--mute)}.stat em{font-style:normal;font-family:"Readex Pro";font-weight:700;font-size:17px;color:var(--ink)}
 .line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.line:first-of-type{border-top:0}
@@ -205,7 +206,7 @@ header .icon.on{background:var(--gold);color:#2a1d00}
     </div>
     <div class="acts"><button class="pri" id="drawBtn" hidden disabled>دق الولد</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
   </div>
-  <p class="muted" style="text-align:center">الإصدار 1.9</p>
+  <p class="muted" style="text-align:center">الإصدار 2.0</p>
 </section>
 
 <section id="hist" hidden>
@@ -250,6 +251,7 @@ header .icon.on{background:var(--gold);color:#2a1d00}
   <div class="podium" id="podium"></div>
   <div class="card"><h2>تصنيف اللاعبين</h2><div id="rankList"></div><p class="muted" id="rankEmpty" hidden>ما فيه صكات محفوظة للحين. أول ما تحفظون صكة يطلع التصنيف هنا.</p></div>
   <div class="card" id="newbies" hidden><h2>يحتاجون صكات أكثر</h2><p class="muted">ينضافون للتصنيف بعد ٣ صكات.</p><div id="newList"></div></div>
+  <h2 class="sec" id="aSumH">إحصائيات عامة</h2><div id="aSum"></div>
   <div class="card" id="h2hBox" hidden><h2>سجل المواجهات</h2><div class="hsel"><select id="hA" aria-label="اللاعب الأول"></select><select id="hB" aria-label="اللاعب الثاني"></select></div><div id="hOut"></div></div>
   <p class="muted" style="text-align:center">اضغط على أي لاعب تشوف صفحته.</p>
   </div>
@@ -468,10 +470,10 @@ const mkey=ms=>{const d=new Date(ms);return d.getFullYear()*12+d.getMonth()};
 const METHODS={elo:{min:3}};
 const method="elo";
 function compute(m,list){
-  const r=new Map(),get=id=>{if(!r.has(id))r.set(id,{id,g:0,w:0,form:[],rt:BASE,last:0});return r.get(id)};
+  const r=new Map(),get=id=>{if(!r.has(id))r.set(id,{id,g:0,w:0,form:[],rt:BASE,last:0,peak:BASE});return r.get(id)};
   list.forEach(g=>{const A=g.us.map(get),B=g.them.map(get),sa=g.winner==="us"?1:0;
     const ra=(A[0].rt+A[1].rt)/2,rb=(B[0].rt+B[1].rt)/2,ea=1/(1+10**((rb-ra)/400)),d=K*(sa-ea);
-    const upd=(T,s,dd)=>T.forEach(p=>{p.rt+=dd;p.last=dd;p.g++;p.w+=s;p.form.push(s)});
+    const upd=(T,s,dd)=>T.forEach(p=>{p.rt+=dd;p.peak=Math.max(p.peak,p.rt);p.last=dd;p.g++;p.w+=s;p.form.push(s)});
     upd(A,sa,d);upd(B,1-sa,-d)});
   return[...r.values()].map(p=>({...p,pct:Math.round(p.w/p.g*100),v:p.rt,show:Math.round(p.rt),sub:(p.last>=0?"+":"")+Math.round(p.last),ok:p.g>=METHODS.elo.min})).sort((a,b)=>b.v-a.v||b.w-a.w)}
 const saved=()=>[...games.values()].filter(g=>g.saved&&g.status==="done"&&full(g)).sort((x,y)=>when(x)-when(y));
@@ -503,6 +505,7 @@ function renderRank(){
   $("podium").hidden=t.length<3;
   $("podium").innerHTML=t.length<3?"":order.map(i=>`<div class="p${i+1}"><b>${i?i+1:CROWN.replace('width="22" height="22"','width="34" height="34"')}</b><span>${esc(pname(t[i].id))}</span><small>${esc(String(t[i].show))}</small></div>`).join("");
   $("king").innerHTML=ok.length?`<div class="hero"><small>${CROWN} كنج البلوت</small><b>${esc(pname(ok[0].id))}</b><span>${headline(ok[0],false)} · ${ok[0].w} فوز من ${ok[0].g}</span></div>`:"";
+  renderSummary(saved(),all,"aSum",true);$("aSumH").hidden=!saved().length;
   $("rAll").hidden=rmode!=="all";$("rMonth").hidden=rmode!=="month";if(rmode==="month")renderMonth();else renderH2H();
 }
 /* ---------- streaks, players, head-to-head, monthly summary, share ---------- */
@@ -550,16 +553,20 @@ function renderH2H(){
   if(tg)$("hOut").innerHTML+=`<p class="muted" style="text-align:center">ولما لعبوا مع بعض: فازوا ${tw} من ${tg}</p>`;
 }
 $("hA").addEventListener("change",renderH2H);$("hB").addEventListener("change",renderH2H);
-function renderSummary(list,m){
-  if(!list.length){$("mSum").innerHTML="";return}
+function runMax(form,v){let n=0,b=0;form.forEach(f=>{n=f===v?n+1:0;b=Math.max(b,n)});return b}
+function renderSummary(list,m,el="mSum",all=false){
+  if(!list.length){$(el).innerHTML="";return}
   const most=m.slice().sort((a,b)=>b.g-a.g||b.w-a.w)[0];
-  const pr=pairs(list),bp=best(pr.filter(p=>p.g>=2))||best(pr.slice());
-  const hot=m.map(p=>({p,s:(()=>{let n=0,b=0;p.form.forEach(f=>{n=f?n+1:0;b=Math.max(b,n)});return b})()})).sort((a,b)=>b.s-a.s)[0];
-  $("mSum").innerHTML=`<div class="stats">
-   <div class="stat"><small>عدد الصكات</small><b class="num">${list.length}</b><span>صكة محفوظة</span></div>
-   <div class="stat"><small>أكثر واحد لعب</small><b>${esc(pname(most.id))}</b><span>${most.g} صكة</span></div>
-   <div class="stat"><small>أقوى ثنائي</small><b>${esc(tnames(bp.ids))}</b><span>فازوا ${bp.w} من ${bp.g}</span></div>
-   ${hot&&hot.s>=2?`<div class="stat"><small>أطول سلسلة فوز</small><b>${esc(pname(hot.p.id))}</b><span>🔥 ${hot.s} ورا بعض</span></div>`:""}</div>`;
+  const pr=pairs(list),bp=best(pr.filter(p=>p.g>=2))||best(pr.slice()),mp=pr.slice().sort((a,b)=>b.g-a.g||b.w-a.w)[0];
+  const top=(v)=>m.map(p=>({p,s:runMax(p.form,v)})).sort((a,b)=>b.s-a.s)[0],hot=top(1),cold=top(0);
+  const st=(t,b,s)=>`<div class="stat"><small>${t}</small><b>${b}</b><span>${s}</span></div>`;
+  let h=st("عدد الصكات",`<span class="num">${list.length}</span>`,"صكة محفوظة")+st("أكثر واحد لعب",esc(pname(most.id)),most.g+" صكة")+st("أقوى ثنائي",esc(tnames(bp.ids)),`${Math.round(bp.w/bp.g*100)}% · فازوا ${bp.w} من ${bp.g}`);
+  if(all)h+=st("أكثر ثنائي لعب مع بعض",esc(tnames(mp.ids)),`${mp.g} صكة · فازوا ${mp.w}`);
+  if(hot&&hot.s>=2)h+=st("أطول سلسلة فوز",esc(pname(hot.p.id)),`🔥 ${hot.s} ورا بعض`);
+  if(cold&&cold.s>=2)h+=st("أطول سلسلة خسارة",esc(pname(cold.p.id)),`${cold.s} ورا بعض`);
+  if(all){const pk=m.slice().sort((a,b)=>b.peak-a.peak)[0];if(pk&&pk.peak>BASE)h+=st("أعلى تصنيف وصله أحد",esc(pname(pk.id)),`${Math.round(pk.peak)} نقطة`);
+    const q=m.filter(p=>p.g>=5).sort((a,b)=>b.w/b.g-a.w/a.g||b.g-a.g)[0];if(q)h+=st("أعلى نسبة فوز (٥ صكات+)",esc(pname(q.id)),`${q.pct}% · ${q.w} من ${q.g}`)}
+  $(el).innerHTML=`<div class="stats">${h}</div>`;
 }
 /* share image */
 async function shareGame(g){
