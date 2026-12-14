@@ -205,7 +205,7 @@ header .icon.on{background:var(--gold);color:#2a1d00}
     </div>
     <div class="acts"><button class="pri" id="drawBtn" hidden disabled>دق الولد</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
   </div>
-  <p class="muted" style="text-align:center">الإصدار 1.8</p>
+  <p class="muted" style="text-align:center">الإصدار 1.9</p>
 </section>
 
 <section id="hist" hidden>
@@ -521,8 +521,9 @@ function playerData(id){
   const bp=best(pr.filter(p=>p.g>=2))||best(pr.slice());
   const worstOf=a=>a.sort((x,y)=>x.w/x.g-y.w/y.g||(y.g-y.w)-(x.g-x.w))[0];
   let wp=worstOf(pr.filter(p=>p.g>=2))||worstOf(pr.slice());if(wp&&bp&&wp.id===bp.id)wp=null;
-  const nem=op.filter(o=>o.l>0).sort((a,b)=>b.l-a.l||b.l/b.g-a.l/a.g)[0];
-  const vic=op.filter(o=>o.w>0).sort((a,b)=>b.w-a.w||b.w/b.g-a.w/a.g)[0];
+  const op2=op.filter(o=>o.g>=2),pool2=op2.length?op2:op;
+  const nem=pool2.filter(o=>o.l>0).sort((a,b)=>b.l/b.g-a.l/a.g||b.l-a.l)[0];
+  const vic=pool2.filter(o=>o.w>0).sort((a,b)=>b.w/b.g-a.w/a.g||b.w-a.w)[0];
   return{list,pr,op,bp,wp,nem,vic}}
 function renderPlayer(){
   const id=pview,me=compute("elo",saved()).find(p=>p.id===id);if(!me){pview=null;return renderRank()}
