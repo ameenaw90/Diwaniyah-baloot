@@ -205,7 +205,7 @@ header .icon.on{background:var(--gold);color:#2a1d00}
     </div>
     <div class="acts"><button class="pri" id="drawBtn" hidden disabled>دق الولد</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
   </div>
-  <p class="muted" style="text-align:center">الإصدار 1.7</p>
+  <p class="muted" style="text-align:center">الإصدار 1.8</p>
 </section>
 
 <section id="hist" hidden>
@@ -529,7 +529,7 @@ function renderPlayer(){
   const d=playerData(id),pos=compute("elo",saved()).filter(p=>p.ok).findIndex(p=>p.id===id);
   const card=(t,o,txt)=>o?`<div class="stat"><small>${t}</small><b>${esc(pname(o.id))}</b><span>${txt(o)}</span></div>`:`<div class="stat"><small>${t}</small><b>–</b><span>يحتاج صكات أكثر</span></div>`;
   $("pBody").innerHTML=`<div class="hero prince"><small>${pos===0?CROWN+" كنج البلوت":pos>0?"المركز "+(pos+1):"لسا ما دخل الترتيب"}</small><b>${esc(pname(id))}</b><span>${me.show} نقطة · ${me.w} فوز من ${me.g} (${me.pct}%)</span>${streakTag(me.form)?`<div style="margin-top:6px">${streakTag(me.form)}</div>`:""}</div>
-  <div class="stats">${card("أفضل شريك",d.bp,o=>`<em>${Math.round(o.w/o.g*100)}%</em> فوز معه · ${o.w} من ${o.g}`)}${card("أسوأ شريك",d.wp,o=>`<em>${Math.round(o.w/o.g*100)}%</em> فوز معه · ${o.w} من ${o.g}`)}${card("أكثر واحد يغلبه",d.nem,o=>`غلبه ${o.l} مرة من ${o.g} (${Math.round(o.l/o.g*100)}%)`)}${card("أكثر واحد يغلبه هو",d.vic,o=>`غلبه ${o.w} مرة من ${o.g} (${Math.round(o.w/o.g*100)}%)`)}</div>
+  <div class="stats">${card("أفضل شريك",d.bp,o=>`<em>${Math.round(o.w/o.g*100)}%</em> فوز معه · ${o.w} من ${o.g}`)}${card("أسوأ شريك",d.wp,o=>`<em>${Math.round(o.w/o.g*100)}%</em> فوز معه · ${o.w} من ${o.g}`)}${card("كابوسك",d.nem,o=>`غلبه ${o.l} مرة من ${o.g} (${Math.round(o.l/o.g*100)}%)`)}${card("حصّالتك",d.vic,o=>`غلبه ${o.w} مرة من ${o.g} (${Math.round(o.w/o.g*100)}%)`)}</div>
   <div class="card"><h2>مع كل شريك</h2>${d.pr.sort((a,b)=>b.g-a.g).map(p=>`<div class="line"><span>${esc(pname(p.id))}</span><span class="num">${Math.round(p.w/p.g*100)}% · ${p.w} من ${p.g}</span></div>`).join("")}</div>
   <div class="card"><h2>آخر الصكات</h2>${d.list.slice(-8).reverse().map(g=>{const mine=g.us.includes(id)?"us":"them",won=g.winner===mine;return`<div class="line"><span><b class="${won?"w":"l"}">${won?"فوز":"خسارة"}</b> مع ${esc(pname((mine==="us"?g.us:g.them).find(x=>x!==id)))} ضد ${esc(tnames(mine==="us"?g.them:g.us))}</span><span class="num muted">${esc(fmtDate(when(g)))}</span></div>`}).join("")}</div>`;
 }
