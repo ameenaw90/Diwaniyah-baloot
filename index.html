@@ -180,6 +180,13 @@ h2.sec{margin:4px 2px 10px}
 .h2h b{display:block;font-family:"Readex Pro";font-size:44px;line-height:1}.h2h span{font-weight:600}.h2h small{color:var(--mute)}
 #mSum{margin-bottom:0}
 .gtag{font-size:11px;color:var(--mute);font-weight:400}.mgb{display:flex;gap:6px;flex:none}
+.bdg{display:inline-block;font-size:12px;font-weight:600;background:#fff3d6;color:#7a4a00;border-radius:999px;padding:1px 8px;margin:2px 2px 0 0;white-space:nowrap}
+.win .bdgs{margin-top:8px}.win .bdg{background:#2a1d00;color:var(--gold);font-size:14px;padding:3px 10px}
+.pend{font-size:12px;color:#b45309;font-weight:600}
+.apr{display:flex;gap:6px;flex:none}.apr button{min-height:36px;padding:0 10px;font-size:13px}
+header .icon{position:relative}#pendDot{position:absolute;top:-4px;left:-4px;min-width:18px;height:18px;border-radius:9px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.quickBtn{width:100%;margin-top:8px}
+.adm label{display:block;font-size:14px;margin:8px 0 4px}.adm .acts{margin-top:10px}
 .link{background:none;min-height:40px;padding:0;color:var(--mute);font-size:14px;font-weight:500;text-decoration:underline;margin-top:4px}
 .mg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.mg:first-child{border-top:0}
 .mg button{min-height:40px;font-size:14px;padding:0 14px}
@@ -187,7 +194,7 @@ h2.sec{margin:4px 2px 10px}
 </style>
 </head>
 <body>
-<header><h1>حاسبة البلوت</h1><div id="sync"><i></i><span>جاري الاتصال</span></div><button id="histBtn" class="icon" aria-label="سجل الصكات"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></header>
+<header><h1>حاسبة البلوت</h1><div id="sync"><i></i><span>جاري الاتصال</span></div><button id="admBtn" class="icon" aria-label="الإدارة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></button><button id="histBtn" class="icon" aria-label="سجل الصكات"><b id="pendDot" hidden></b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></header>
 <nav><button id="tabPlay" class="on">الصكة</button><button id="tabRank">التصنيف</button></nav>
 <main>
 
@@ -197,6 +204,7 @@ h2.sec{margin:4px 2px 10px}
     <div class="mode"><button type="button" data-m="new" class="on">صكة جديدة</button><button type="button" data-m="draw">دق الولد</button><button type="button" data-m="past">صكة سابقة</button></div>
     <div id="pNew">
       <button class="pri big" id="startBtn">ابدأ الصكة</button>
+      <button class="ghost quickBtn" id="quickBtn">⚡ صكة سريعة (ما تنحفظ ولا تنحسب)</button>
       <p class="muted" id="hint">تقدر تبدأ على طول، أو تحدد اللاعبين أول عشان تنحسب في التصنيف (وتقدر تحددهم بعد نهاية الصكة).</p>
     </div>
     <div id="pDraw" hidden>
@@ -224,7 +232,7 @@ h2.sec{margin:4px 2px 10px}
     </div>
     <div class="acts"><button class="pri" id="drawBtn" hidden disabled>دق الولد</button><button class="pri" id="pastSave" hidden disabled>احفظ الصكة السابقة</button></div>
   </div>
-  <p class="muted" style="text-align:center">الإصدار 2.7</p>
+  <p class="muted" style="text-align:center">الإصدار 2.8</p>
 </section>
 
 <section id="manage" hidden>
@@ -233,8 +241,14 @@ h2.sec{margin:4px 2px 10px}
   <div class="card" id="mgHidBox" hidden><h2>الأسماء المحذوفة</h2><div id="mgHid"></div></div>
 </section>
 
+<section id="admin" hidden>
+  <div class="top"><button class="ghost" id="admBack">→ رجوع</button></div>
+  <div class="card adm" id="admBody"></div>
+</section>
+
 <section id="hist" hidden>
   <div class="card">
+    <div id="hPend"></div>
     <h2>سجل الصكات</h2>
     <input id="hSearch" type="search" placeholder="ابحث باسم لاعب" autocomplete="off">
     <div class="chips" id="hChips"></div>
@@ -300,7 +314,7 @@ h2.sec{margin:4px 2px 10px}
   <details class="card"><summary>كيف ينحسب التصنيف؟</summary>
   <p>مثل تصنيف الشطرنج (إيلو): كل لاعب يبدأ بـ <b>1000</b> نقطة، وبعد كل صكة محفوظة الفريق الفايز ياخذ نقاط من الخسران.</p>
   <p>إذا فزت على فريق أقوى منك تاخذ نقاط أكثر (لين 32)، وإذا فزت على أضعف تاخذ أقل. قوة الفريق = متوسط اللاعبين الاثنين. ينحسب الفوز والخسارة بس، مو فرق النقاط. اللاعب يدخل الترتيب بعد ٣ صكات.</p>
-  <p>الأول في التصنيف العام لقبه <b>كنج البلوت</b>.</p><p><b>التصنيف الشهري:</b> كم نقطة كسب أو خسر اللاعب في صكات الشهر نفسه. الأول لقبه <b>أمير الشهر</b>.</p></details>
+  <p>الأول في التصنيف العام لقبه <b>كنج البلوت</b>.</p><p><b>الاعتماد:</b> الصكة المحفوظة ما تدخل التصنيف إلا بعد ما يعتمدها الأدمن.</p><p><b>الشارات:</b> 🥚 صكة صايمة = الخصم خلّص تحت 32. 🔄 ريمونتادا = الفايز كان متأخر بـ 70 نقطة أو أكثر. 🔥 على نار = ٣ انتصارات ورا بعض. 🚫 خارج الخدمة = ٣ خسارات ورا بعض.</p><p><b>التصنيف الشهري:</b> كم نقطة كسب أو خسر اللاعب في صكات الشهر نفسه. الأول لقبه <b>أمير الشهر</b>.</p></details>
   </div>
 </section>
 </main>
@@ -314,13 +328,13 @@ const GOAL=152, LS="baloot.v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const players=new Map(), games=new Map();
+const players=new Map(), games=new Map();let conf={};
 let db=null, view="home", cur=null, active=0;
 const slots=[null,null,null,null];
 
 /* ---------- local cache ---------- */
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||"{}");(d.players||[]).forEach(p=>players.set(p.id,p));(d.games||[]).forEach(g=>games.set(g.id,g));cur=d.cur||null}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({players:[...players.values()],games:[...games.values()].slice(-60),cur}))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||"{}");(d.players||[]).forEach(p=>players.set(p.id,p));(d.games||[]).forEach(g=>games.set(g.id,g));conf=d.conf||{};cur=d.cur||null}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({players:[...players.values()],games:[...games.values()].slice(-60),conf,cur}))}catch(e){}}
 
 /* ---------- toast & confirm ---------- */
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2400)}
@@ -343,8 +357,8 @@ function del(path){saveLocal();if(!ready)return;const[col,id]=path.split("/");pe
     .catch(()=>toast("ما انحذف، تأكد من النت")).finally(()=>{pending--;poll()})}
 async function poll(){if(!ready||polling||pending)return;polling=true;
   try{const rows=await api("docs?select=col,id,data");if(pending)return;
-    players.clear();games.clear();
-    (rows||[]).forEach(r=>{if(r.col==="players")players.set(r.id,{id:r.id,...r.data});else if(r.col==="games")games.set(r.id,{id:r.id,...r.data})});
+    players.clear();games.clear();conf={};
+    (rows||[]).forEach(r=>{if(r.col==="players")players.set(r.id,{id:r.id,...r.data});else if(r.col==="games")games.set(r.id,{id:r.id,...r.data});else if(r.col==="config")conf[r.id]=r.data});
     setSync("on");saveLocal();render()}
   catch(e){setSync("off")}finally{polling=false}}
 function connect(){if(!ready){setSync("off");return}poll();setInterval(()=>{if(!document.hidden)poll()},4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()})}
@@ -361,6 +375,22 @@ function judge(g){const[a,b]=totals(g);g.ta=a;g.tb=b;g.status="live";g.winner=nu
   else if(l.buyer){g.status="done";g.winner=l.buyer}
   else g.status="tie"}
 function when(g){return g.playedAt||g.savedAt||g.updatedAt||0}
+/* ---------- badges ---------- */
+const BADGE={sayma:["🥚","صكة صايمة"],remo:["🔄","ريمونتادا"]};
+function maxDef(g){let a=0,b=0,m=0;(g.hands||[]).forEach(h=>{a+=h.a;b+=h.b;const d=g.winner==="us"?b-a:a-b;if(d>m)m=d});return m}
+function gBadges(g){if(g.status!=="done"||!g.winner)return[];const r=[],lose=g.winner==="us"?(g.tb||0):(g.ta||0);if(lose<32)r.push("sayma");if(maxDef(g)>=70)r.push("remo");return r}
+const bHtml=g=>gBadges(g).map(k=>`<span class="bdg">${BADGE[k][0]} ${BADGE[k][1]}</span>`).join("");
+const isOk=g=>g.approved!==false;
+/* ---------- admins (PIN hashed with PBKDF2, never stored in plain) ---------- */
+const ADM_LS="baloot.admin";
+const admins=()=>(conf.admins&&conf.admins.list)||[];
+function me(){try{return JSON.parse(localStorage.getItem(ADM_LS)||"null")}catch(e){return null}}
+function myAdmin(){const m=me();return m&&admins().find(a=>a.id===m.id&&a.hash===m.hash)||null}
+const isAdmin=()=>!!myAdmin();
+async function hashPin(pin,salt){const enc=new TextEncoder(),k=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveBits"]);
+  const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:200000,hash:"SHA-256"},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function mkAdmin(name,pin,main){const salt=uid()+uid();return{id:uid(),name,salt,hash:await hashPin(pin,salt),main:!!main,at:Date.now()}}
+function saveAdmins(list){conf.admins={list};write("config/admins",{list})}
 function fmtDate(ms){try{return new Date(ms).toLocaleDateString("ar",{weekday:"short",day:"numeric",month:"short"})}catch(e){return""}}
 
 /* ---------- home ---------- */
@@ -383,7 +413,7 @@ function renderHome(){
   $("drawOut").innerHTML=drawM&&draw?renderDraw():"";
   const all=[...games.values()].sort((x,y)=>when(y)-when(x));
   const live=all.filter(g=>!g.saved);
-  $("liveBox").innerHTML=live.map(g=>`<button class="live" data-g="${esc(g.id)}"><span class="t"><b>${g.status==="done"?"خلصت، بانتظار الحفظ":"صكة شغالة"}</b><br><span class="muted">${esc(side(g.us,"لنا"))} ضد ${esc(side(g.them,"لهم"))}</span></span><span class="s num">${g.ta||0} - ${g.tb||0}</span></button>`).join("");
+  $("liveBox").innerHTML=live.map(g=>`<button class="live" data-g="${esc(g.id)}"><span class="t"><b>${g.quick?"⚡ صكة سريعة"+(g.status==="done"?"، خلصت":""):g.status==="done"?"خلصت، بانتظار الحفظ":"صكة شغالة"}</b><br><span class="muted">${esc(side(g.us,"لنا"))} ضد ${esc(side(g.them,"لهم"))}</span></span><span class="s num">${g.ta||0} - ${g.tb||0}</span></button>`).join("");
 }
 function renderDraw(){
   const[t1,t2]=draw.teams;
@@ -407,6 +437,8 @@ function newPlayer(n,guest){const p={id:uid(),name:n,createdAt:Date.now(),used:0
 const active_=()=>[...players.values()].filter(p=>!p.hidden);
 function startGame(us,them){const g={id:uid(),us,them,hands:[],status:"live",winner:null,ta:0,tb:0,createdAt:Date.now(),updatedAt:Date.now()};bump([...us,...them]);saveGame(g);open(g.id)}
 $("startBtn").addEventListener("click",()=>{startGame(slots.slice(0,2),slots.slice(2));slots.fill(null);active=0});
+function startQuick(){const g={id:uid(),us:[],them:[],hands:[],quick:true,status:"live",winner:null,ta:0,tb:0,createdAt:Date.now(),updatedAt:Date.now()};saveGame(g);open(g.id)}
+$("quickBtn").addEventListener("click",startQuick);
 function bump(ids){ids.filter(Boolean).forEach(pid=>{const p=players.get(pid);if(p)savePlayer({...p,used:(p.used||0)+1,createdAt:p.createdAt||Date.now()})})}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function doDraw(){const s=shuffle([...pool]);draw={teams:[s.slice(0,2),s.slice(2,4)],rest:s.slice(4)};render()}
@@ -427,30 +459,39 @@ $("pastSave").addEventListener("click",()=>{if(slots.some(s=>!s))return;
   if(at>Date.now()+864e5){toast("التاريخ في المستقبل");return}
   if(Math.max(a,b)<GOAL){toast("لازم فريق يوصل "+GOAL+" على الأقل");return}
   const winner=a===b?$("pWin").value:(a>b?"us":"them");
-  const g={id:uid(),us:slots.slice(0,2),them:slots.slice(2),hands:[],past:true,status:"done",winner,ta:a,tb:b,saved:true,playedAt:at,savedAt:Date.now(),createdAt:Date.now(),updatedAt:Date.now()};
+  const g={id:uid(),us:slots.slice(0,2),them:slots.slice(2),hands:[],past:true,status:"done",winner,ta:a,tb:b,saved:true,...apr(),playedAt:at,savedAt:Date.now(),createdAt:Date.now(),updatedAt:Date.now()};
   bump(slots);saveGame(g);slots.fill(null);active=0;$("pUs").value=$("pThem").value="";$("pWinRow").hidden=true;render();
-  toast("انحفظت صكة "+fmtDate(at))});
+  toast("انحفظت صكة "+fmtDate(at)+(isAdmin()?"":"، بانتظار اعتماد الأدمن"))});
 $("liveBox").addEventListener("click",e=>{const b=e.target.closest(".live");if(b)open(b.dataset.g)});
 
 /* ---------- history ---------- */
 let hq="";
 function renderHist(){
-  const all=[...games.values()].filter(g=>g.saved).sort((x,y)=>when(y)-when(x));
+  const adm=isAdmin(),pend=[...games.values()].filter(g=>g.saved&&!g.quick&&!isOk(g)).sort((x,y)=>when(y)-when(x));
+  const gl=g=>{const w=g.winner==="us";return `<span><span class="${w?"w":""}">${esc(side(g.us,"لنا"))}</span> ضد <span class="${w?"":"w"}">${esc(side(g.them,"لهم"))}</span>${full(g)?"":'<br><small class="muted">خارج التصنيف</small>'}${gBadges(g).length?"<br>"+bHtml(g):""}</span>`};
+  $("hPend").innerHTML=pend.length?`<h2>بانتظار الاعتماد (${pend.length})</h2>${adm?"":'<p class="muted">ما تدخل التصنيف إلا بعد ما يعتمدها الأدمن.</p>'}${pend.map(g=>`<div class="past" data-g="${esc(g.id)}">${gl(g)}<span class="num">${g.ta}-${g.tb}<br><small class="muted">${esc(fmtDate(when(g)))}</small></span>${adm?`<span class="apr"><button type="button" class="pri" data-ok="${esc(g.id)}">اعتمد</button><button type="button" class="ghost" data-no="${esc(g.id)}">ارفض</button></span>`:""}</div>`).join("")}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">`:"";
+  const all=[...games.values()].filter(g=>g.saved&&!g.quick&&isOk(g)).sort((x,y)=>when(y)-when(x));
   const ids=new Set();all.forEach(g=>[...(g.us||[]),...(g.them||[])].forEach(id=>id&&ids.add(id)));
   const sel=[...ids].filter(id=>players.has(id)).sort((a,b)=>pname(a).localeCompare(pname(b),"ar"));
   const qq=hq.trim().toLowerCase();
   $("hChips").innerHTML=sel.map(id=>`<button type="button" class="chip ${qq&&pname(id).toLowerCase()===qq?"sel":""}" data-n="${esc(pname(id))}">${esc(pname(id))}</button>`).join("");
   const rows=all.filter(g=>!qq||[...(g.us||[]),...(g.them||[])].some(id=>id&&pname(id).toLowerCase().includes(qq)));
   $("hEmpty").hidden=rows.length>0;$("hEmpty").textContent=all.length?"ما فيه صكات تطابق البحث.":"ما فيه صكات محفوظة للحين.";
-  $("hList").innerHTML=rows.map(g=>{const w=g.winner==="us";return `<div class="past" data-g="${esc(g.id)}"><span><span class="${w?"w":""}">${esc(side(g.us,"لنا"))}</span> ضد <span class="${w?"":"w"}">${esc(side(g.them,"لهم"))}</span>${full(g)?"":'<br><small class="muted">خارج التصنيف</small>'}</span><span class="num">${g.ta}-${g.tb}<br><small class="muted">${esc(fmtDate(when(g)))}</small></span><button type="button" class="del" data-d="${esc(g.id)}" aria-label="حذف">×</button></div>`}).join("");
+  $("hList").innerHTML=rows.map(g=>`<div class="past" data-g="${esc(g.id)}">${gl(g)}<span class="num">${g.ta}-${g.tb}<br><small class="muted">${esc(fmtDate(when(g)))}</small></span>${adm?`<button type="button" class="del" data-d="${esc(g.id)}" aria-label="حذف">×</button>`:""}</div>`).join("");
 }
 $("hSearch").addEventListener("input",e=>{hq=e.target.value;renderHist()});
 $("hChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;hq=hq.trim()===b.dataset.n?"":b.dataset.n;$("hSearch").value=hq;renderHist()});
+$("hPend").addEventListener("click",async e=>{const ok=e.target.closest("[data-ok]"),no=e.target.closest("[data-no]");
+  if((ok||no)&&!isAdmin()){toast("لازم تدخل كأدمن");return}
+  if(ok){const g=games.get(ok.dataset.ok);if(g){saveGame({...g,approved:true,approvedBy:myAdmin().name,approvedAt:Date.now()});render();toast("انعتمدت الصكة")}return}
+  if(no){if(!await ask("ترفض هذي الصكة وتحذفها؟"))return;games.delete(no.dataset.no);del("games/"+no.dataset.no);render();toast("انرفضت الصكة");return}
+  const r=e.target.closest(".past");if(r&&games.get(r.dataset.g)?.hands?.length){setTab("play");open(r.dataset.g)}});
 $("hList").addEventListener("click",async e=>{const d=e.target.closest("[data-d]");
-  if(d){if(!await ask("تبي تحذف هذي الصكة من السجل والتصنيف؟"))return;games.delete(d.dataset.d);del("games/"+d.dataset.d);render();return}
+  if(d){if(!isAdmin()){toast("الحذف للأدمن بس");return}if(!await ask("تبي تحذف هذي الصكة من السجل والتصنيف؟"))return;games.delete(d.dataset.d);del("games/"+d.dataset.d);render();return}
   const r=e.target.closest(".past");if(r&&games.get(r.dataset.g)?.hands?.length){setTab("play");open(r.dataset.g)}});
 
 /* ---------- game ---------- */
+const apr=()=>{const a=myAdmin();return a?{approved:true,approvedBy:a.name,approvedAt:Date.now()}:{approved:false}};
 function saveGame(g){g.updatedAt=Date.now();games.set(g.id,g);const{id,...body}=g;write("games/"+id,JSON.parse(JSON.stringify(body)));saveLocal()}
 function open(id){cur=id;view="game";saveLocal();$("inUs").value=$("inThem").value="";render();scrollTo(0,0)}
 function nameForm(g){const v=i=>{const id=i<2?(g.us||[])[i]:(g.them||[])[i-2];return id?esc(pname(id)):""};
@@ -462,12 +503,12 @@ function renderGame(){renderSmart();
   const col=(k,lbl,ids,t,o)=>`<div class="col ${t>o?"lead":""}"><div class="lbl">${lbl}</div><div class="names">${esc(side(ids,""))}</div><div class="tot num">${t}</div><div class="bar"><i style="width:${Math.min(100,t/GOAL*100)}%"></i></div><div class="need">${t>=GOAL?"وصلوا":"باقي "+(GOAL-t)}</div></div>`;
   $("cols").innerHTML=col("us","لنا",g.us,a,b)+col("them","لهم",g.them,b,a);const names=full(g);
   const done=g.status==="done";
-  const tie=g.status==="tie";
+  const tie=g.status==="tie";const bdg=done&&gBadges(g).length?`<div class="bdgs">${bHtml(g)}</div>`:"";
   const keep=[0,1,2,3].map(i=>$("nf"+i)?.value),fid=document.activeElement?.id;
   $("winBox").innerHTML=tie?`<div class="win"><h2>تعادل ${a} - ${b}</h2><div>وآخر لعبة متساوية بعد. مين المشتري؟</div><div class="acts"><button id="buyUs">لنا</button><button id="buyThem">لهم</button><button class="ghost" id="undoWin">تراجع</button></div></div>`
-  :done?`<div class="win"><h2>${g.winner==="us"?"لنا":"لهم"} فازوا</h2><div>${esc(side(g.winner==="us"?g.us:g.them,""))} · ${a} - ${b}${g.tie?"<br>تعادل، وفازوا "+((g.hands.at(-1).a!==g.hands.at(-1).b)?"بأعلى نتيجة في آخر لعبة":"لأنهم المشتري"):""}</div><div class="acts">${g.saved?`<button id="again">صكة جديدة بنفس الفريقين</button><button class="ghost" id="homeWin">الرئيسية</button></div><div class="acts"><button class="ghost" id="shareWin" style="flex:1">شارك النتيجة صورة</button>`:`<button id="saveWin">${names?"احفظ الصكة في التصنيف":"احفظ في التصنيف"}</button><button class="ghost" id="undoWin">تراجع</button>`}</div>${g.saved?`<div style="margin-top:8px">✓ الصكة محفوظة${full(g)?"":" (بدون أسماء، ما تنحسب في التصنيف)"}</div>`:(names?"":nameForm(g)+'<button class="ghost" id="saveNoNames" style="width:100%;margin-top:8px">احفظ بدون أسماء</button>')}</div>`:"";
+  :done?`<div class="win"><h2>${g.winner==="us"?"لنا":"لهم"} فازوا</h2><div>${esc(side(g.winner==="us"?g.us:g.them,""))} · ${a} - ${b}${g.tie?"<br>تعادل، وفازوا "+((g.hands.at(-1).a!==g.hands.at(-1).b)?"بأعلى نتيجة في آخر لعبة":"لأنهم المشتري"):""}</div>${bdg}${g.quick?`<div class="acts"><button id="qAgain">صكة سريعة جديدة</button><button class="ghost" id="qEnd">خلّص</button><button class="ghost" id="undoWin">تراجع</button></div><div style="margin-top:8px">⚡ صكة سريعة، ما تنحفظ ولا تنحسب</div></div>`:""}${g.quick?"":`<div class="acts">${g.saved?`<button id="again">صكة جديدة بنفس الفريقين</button><button class="ghost" id="homeWin">الرئيسية</button></div><div class="acts"><button class="ghost" id="shareWin" style="flex:1">شارك النتيجة صورة</button>`:`<button id="saveWin">${names?"احفظ الصكة في التصنيف":"احفظ في التصنيف"}</button><button class="ghost" id="undoWin">تراجع</button>`}</div>${g.saved?`<div style="margin-top:8px">✓ الصكة محفوظة${full(g)?"":" (بدون أسماء، ما تنحسب في التصنيف)"}${isOk(g)?"":"<br>بانتظار اعتماد الأدمن"}</div>`:(names?"":nameForm(g)+'<button class="ghost" id="saveNoNames" style="width:100%;margin-top:8px">احفظ بدون أسماء</button>')}</div>`}`:"";
   keep.forEach((v,i)=>{if(v!=null&&$("nf"+i))$("nf"+i).value=v});if(fid&&/^nf\d$/.test(fid)&&$(fid))$(fid).focus();
-  $("handForm").hidden=done||tie;$("cancelBtn").hidden=!!g.saved;
+  $("handForm").hidden=done||tie;$("cancelBtn").hidden=!!g.saved;$("cancelBtn").textContent=g.quick?"إنهاء":"إلغاء الصكة";
   const hs=g.hands||[];$("handsCard").hidden=!hs.length;
   let ra=0,rb=0;const rows=hs.map((h,i)=>{ra+=h.a;rb+=h.b;return `<tr><td>${h.a}<small>${ra}</small></td><td class="n">${i+1}</td><td>${h.b}<small>${rb}</small></td></tr>`});
   $("handsBody").innerHTML=rows.join("");
@@ -543,20 +584,21 @@ $("winBox").addEventListener("click",e=>{
       if(ids.some(x=>!x)){toast("اكتب أسماء اللاعبين الأربعة");return}
       if(new Set(ids).size<4){toast("فيه اسم مكرر");return}
       const fin=ids.map(x=>players.has(x)?x:newPlayer(x).id);ng.us=fin.slice(0,2);ng.them=fin.slice(2);bump(fin)}
-    saveGame({...ng,saved:true,savedAt:Date.now()});render();toast("انحفظت الصكة في التصنيف")}
-  if(e.target.id==="saveNoNames"){const g=games.get(cur);if(g&&g.status==="done"){saveGame({...g,saved:true,savedAt:Date.now()});render();toast("انحفظت بدون أسماء")}}
+    saveGame({...ng,saved:true,...apr(),savedAt:Date.now()});render();toast(isAdmin()?"انحفظت الصكة في التصنيف":"انحفظت، بانتظار اعتماد الأدمن")}
+  if(e.target.id==="saveNoNames"){const g=games.get(cur);if(g&&g.status==="done"){saveGame({...g,saved:true,...apr(),savedAt:Date.now()});render();toast("انحفظت بدون أسماء")}}
+  if(e.target.id==="qEnd"||e.target.id==="qAgain"){const id=cur;games.delete(id);del("games/"+id);cur=null;view="home";saveLocal();if(e.target.id==="qAgain")startQuick();else render()}
   if(e.target.id==="homeWin"){view="home";cur=null;saveLocal();render()}
   if(e.target.id==="buyUs"||e.target.id==="buyThem"){const g=games.get(cur);const hs=g.hands.slice();hs[hs.length-1]={...hs.at(-1),buyer:e.target.id==="buyUs"?"us":"them"};const ng={...g,hands:hs};judge(ng);saveGame(ng);render()}
   if(e.target.id==="again"){const g=games.get(cur);const n={id:uid(),us:g.us,them:g.them,hands:[],status:"live",winner:null,ta:0,tb:0,createdAt:Date.now(),updatedAt:Date.now()};saveGame(n);open(n.id)}});
 $("backBtn").addEventListener("click",()=>{view="home";cur=null;saveLocal();render()});
-$("cancelBtn").addEventListener("click",async()=>{if(!await ask("تبي تلغي هذي الصكة وتحذفها؟"))return;games.delete(cur);del("games/"+cur);cur=null;view="home";saveLocal();render()});
+$("cancelBtn").addEventListener("click",async()=>{if(!await ask(games.get(cur)?.quick?"تنهي الصكة السريعة؟":"تبي تلغي هذي الصكة وتحذفها؟"))return;games.delete(cur);del("games/"+cur);cur=null;view="home";saveLocal();render()});
 const PROJ=[[2,"سرا حكم"],[4,"سرا صن"],[5,"50 حكم"],[10,"100 حكم"],[20,"100 صن"]];
 document.querySelectorAll(".quick[data-t]").forEach(q=>{q.innerHTML=PROJ.map(([v,l])=>`<button type="button" data-v="${v}" aria-label="أضف ${v}">+${v}</button>`).join("");
   q.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const inp=$(q.dataset.t);inp.value=num(inp.value)+(+b.dataset.v);inp.focus()})});
 $("inUs").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("inThem").value){e.preventDefault();$("inThem").focus()}});
 
 let tab="play";
-function setTab(t){tab=t;$("tabPlay").classList.toggle("on",t==="play");$("tabRank").classList.toggle("on",t==="rank");$("histBtn").classList.toggle("on",t==="hist");render();scrollTo(0,0)}
+function setTab(t){tab=t;$("tabPlay").classList.toggle("on",t==="play");$("tabRank").classList.toggle("on",t==="rank");$("histBtn").classList.toggle("on",t==="hist");$("admBtn").classList.toggle("on",t==="admin");render();scrollTo(0,0)}
 $("histBtn").addEventListener("click",()=>setTab(tab==="hist"?"play":"hist"));
 $("tabPlay").addEventListener("click",()=>setTab("play"));$("tabRank").addEventListener("click",()=>setTab("rank"));
 const K=32,BASE=1000;
@@ -570,7 +612,7 @@ function compute(m,list){
     const upd=(T,s,dd)=>T.forEach(p=>{p.rt+=dd;p.peak=Math.max(p.peak,p.rt);p.last=dd;p.g++;p.w+=s;p.form.push(s)});
     upd(A,sa,d);upd(B,1-sa,-d)});
   return[...r.values()].map(p=>({...p,pct:Math.round(p.w/p.g*100),v:p.rt,show:Math.round(p.rt),sub:(p.last>=0?"+":"")+Math.round(p.last),ok:p.g>=METHODS.elo.min})).filter(p=>{const q=players.get(p.id);return!q?.hidden&&!q?.guest}).sort((a,b)=>b.v-a.v||b.w-a.w)}
-const saved=()=>[...games.values()].filter(g=>g.saved&&g.status==="done"&&full(g)).sort((x,y)=>when(x)-when(y));
+const saved=()=>[...games.values()].filter(g=>g.saved&&!g.quick&&isOk(g)&&g.status==="done"&&full(g)).sort((x,y)=>when(x)-when(y));
 let rmode="all",mon=mkey(Date.now());
 const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const CROWN=`<svg class="crown" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#e9b949" d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/><rect x="5" y="19" width="14" height="2" rx="1" fill="#e9b949"/></svg>`;
@@ -604,7 +646,11 @@ function renderRank(){
 }
 /* ---------- streaks, players, head-to-head, monthly summary, share ---------- */
 function streak(form){if(!form.length)return{n:0,w:1};const last=form[form.length-1];let n=0;for(let i=form.length-1;i>=0&&form[i]===last;i--)n++;return{n,w:last}}
-function streakTag(form){const s=streak(form);if(s.w&&s.n>=2)return`<span class="fire">🔥 ${s.n} ورا بعض</span>`;if(!s.w&&s.n>=3)return`<span class="cold">خسر ${s.n} ورا بعض</span>`;return""}
+function streakTag(form){const s=streak(form);if(s.w&&s.n>=3)return`<span class="fire">🔥 على نار (${s.n} ورا بعض)</span>`;if(!s.w&&s.n>=3)return`<span class="cold">🚫 خارج الخدمة (${s.n} ورا بعض)</span>`;return""}
+/* per-player badge counts: made = in winning team, got = in losing team */
+function bCount(list){const m=new Map(),get=id=>{if(!m.has(id))m.set(id,{id,sayma:0,sayma_got:0,remo:0,remo_got:0});return m.get(id)};
+  list.forEach(g=>{const b=gBadges(g);if(!b.length)return;const W=g.winner==="us"?g.us:g.them,L=g.winner==="us"?g.them:g.us;
+    b.forEach(k=>{W.forEach(id=>get(id)[k]++);L.forEach(id=>get(id)[k+"_got"]++)})});return m}
 function pairs(list){const m=new Map();list.forEach(g=>[[g.us,g.winner==="us"],[g.them,g.winner==="them"]].forEach(([t,won])=>{if(t.some(x=>players.get(x)?.guest))return;const k=[...t].sort().join("|");if(!m.has(k))m.set(k,{ids:[...t].sort(),g:0,w:0});const r=m.get(k);r.g++;r.w+=won?1:0}));return[...m.values()]}
 const best=arr=>arr.sort((a,b)=>b.w/b.g-a.w/a.g||b.w-a.w||b.g-a.g)[0];
 let pview=null;
@@ -625,11 +671,12 @@ function playerData(id){
 function renderPlayer(){
   const id=pview,me=compute("elo",saved()).find(p=>p.id===id);if(!me){pview=null;return renderRank()}
   const d=playerData(id),pos=compute("elo",saved()).filter(p=>p.ok).findIndex(p=>p.id===id);
+  const bc=bCount(d.list).get(id)||{sayma:0,sayma_got:0,remo:0,remo_got:0};
   const card=(t,o,txt)=>o?`<div class="stat"><small>${t}</small><b>${esc(pname(o.id))}</b><span>${txt(o)}</span></div>`:`<div class="stat"><small>${t}</small><b>–</b><span>يحتاج صكات أكثر</span></div>`;
   $("pBody").innerHTML=`<div class="hero prince"><small>${pos===0?CROWN+" كنج البلوت":pos>0?"المركز "+(pos+1):"لسا ما دخل الترتيب"}</small><b>${esc(pname(id))}</b><span>${me.show} نقطة · ${me.w} فوز من ${me.g} (${me.pct}%)</span>${streakTag(me.form)?`<div style="margin-top:6px">${streakTag(me.form)}</div>`:""}</div>
-  <div class="stats">${card("أفضل شريك",d.bp,o=>`<em>${Math.round(o.w/o.g*100)}%</em> فوز معه · ${o.w} من ${o.g}`)}${card("أسوأ شريك",d.wp,o=>`<em>${Math.round(o.w/o.g*100)}%</em> فوز معه · ${o.w} من ${o.g}`)}${card("كابوسك",d.nem,o=>`غلبه ${o.l} مرة من ${o.g} (${Math.round(o.l/o.g*100)}%)`)}${card("حصّالتك",d.vic,o=>`غلبه ${o.w} مرة من ${o.g} (${Math.round(o.w/o.g*100)}%)`)}</div>
+  <div class="stats">${card("أفضل شريك",d.bp,o=>`<em>${Math.round(o.w/o.g*100)}%</em> فوز معه · ${o.w} من ${o.g}`)}${card("أسوأ شريك",d.wp,o=>`<em>${Math.round(o.w/o.g*100)}%</em> فوز معه · ${o.w} من ${o.g}`)}${card("كابوسك",d.nem,o=>`غلبه ${o.l} مرة من ${o.g} (${Math.round(o.l/o.g*100)}%)`)}${card("حصّالتك",d.vic,o=>`غلبه ${o.w} مرة من ${o.g} (${Math.round(o.w/o.g*100)}%)`)}<div class="stat"><small>🥚 صكات صايمة</small><b class="num">${bc.sayma}</b><span>وانصام عليه ${bc.sayma_got} مرة</span></div><div class="stat"><small>🔄 ريمونتادا</small><b class="num">${bc.remo}</b><span>وانقلبت عليه ${bc.remo_got} مرة</span></div></div>
   <div class="card"><h2>مع كل شريك</h2>${d.pr.sort((a,b)=>b.g-a.g).map(p=>`<div class="line"><span>${esc(pname(p.id))}</span><span class="num">${Math.round(p.w/p.g*100)}% · ${p.w} من ${p.g}</span></div>`).join("")}</div>
-  <div class="card"><h2>آخر الصكات</h2>${d.list.slice(-8).reverse().map(g=>{const mine=g.us.includes(id)?"us":"them",won=g.winner===mine;return`<div class="line"><span><b class="${won?"w":"l"}">${won?"فوز":"خسارة"}</b> مع ${esc(pname((mine==="us"?g.us:g.them).find(x=>x!==id)))} ضد ${esc(tnames(mine==="us"?g.them:g.us))}</span><span class="num muted">${esc(fmtDate(when(g)))}</span></div>`}).join("")}</div>`;
+  <div class="card"><h2>آخر الصكات</h2>${d.list.slice(-8).reverse().map(g=>{const mine=g.us.includes(id)?"us":"them",won=g.winner===mine;return`<div class="line"><span><b class="${won?"w":"l"}">${won?"فوز":"خسارة"}</b> مع ${esc(pname((mine==="us"?g.us:g.them).find(x=>x!==id)))} ضد ${esc(tnames(mine==="us"?g.them:g.us))}${gBadges(g).length?"<br>"+bHtml(g):""}</span><span class="num muted">${esc(fmtDate(when(g)))}</span></div>`}).join("")}</div>`;
 }
 $("pBack").addEventListener("click",()=>{pview=null;render();scrollTo(0,0)});
 ["rankList","newList","mList"].forEach(k=>$(k).addEventListener("click",e=>{const r=e.target.closest("[data-pid]");if(r){pview=r.dataset.pid;render();scrollTo(0,0)}}));
@@ -660,6 +707,12 @@ function renderSummary(list,m,el="mSum",all=false){
   if(cold&&cold.s>=2)h+=st("أطول سلسلة خسارة",esc(pname(cold.p.id)),`${cold.s} ورا بعض`);
   if(all){const pk=m.slice().sort((a,b)=>b.peak-a.peak)[0];if(pk&&pk.peak>BASE)h+=st("أعلى تصنيف وصله أحد",esc(pname(pk.id)),`${Math.round(pk.peak)} نقطة`);
     const q=m.filter(p=>p.g>=5).sort((a,b)=>b.w/b.g-a.w/a.g||b.g-a.g)[0];if(q)h+=st("أعلى نسبة فوز (٥ صكات+)",esc(pname(q.id)),`${q.pct}% · ${q.w} من ${q.g}`)}
+  const bc=[...bCount(list).values()].filter(r=>m.some(p=>p.id===r.id));
+  const topB=k=>bc.filter(r=>r[k]>0).sort((a,b)=>b[k]-a[k])[0];
+  const nS=list.filter(g=>gBadges(g).includes("sayma")).length,nR=list.filter(g=>gBadges(g).includes("remo")).length;
+  if(nS){const t=topB("sayma");h+=st("🥚 صكات صايمة",`<span class="num">${nS}</span>`,t?`أكثر واحد صيّم: ${esc(pname(t.id))} (${t.sayma})`:"")}
+  if(nR){h+=st("🔄 ريمونتادا",`<span class="num">${nR}</span>`,"صكة انقلبت");const a=topB("remo"),b=topB("remo_got");
+    if(a)h+=st("أكثر واحد سوّى ريمونتادا",esc(pname(a.id)),`🔄 ${a.remo} مرة`);if(b)h+=st("أكثر واحد انقلبت عليه",esc(pname(b.id)),`${b.remo_got} مرة`)}
   $(el).innerHTML=`<div class="stats">${h}</div>`;
 }
 /* share image */
@@ -671,6 +724,7 @@ async function shareGame(g){
   const F=(w,s)=>`${w} ${s}px "Readex Pro", "IBM Plex Sans Arabic", sans-serif`;
   x.fillStyle="#e9b949";x.font=F(700,52);x.fillText("حاسبة البلوت",W/2,130);
   const wonUs=g.winner==="us";x.fillStyle="#fff";x.font=F(700,72);x.fillText(`${wonUs?"لنا":"لهم"} فازوا`,W/2,270);
+  const bb=gBadges(g);if(bb.length){x.fillStyle="#e9b949";x.font=F(600,40);x.fillText(bb.map(k=>BADGE[k][0]+" "+BADGE[k][1]).join("   "),W/2,345)}
   const col=(cx,lbl,ids,score,won)=>{x.fillStyle=won?"#e9b949":"#fff";x.font=F(700,190);x.fillText(String(score),cx,560);
     x.font=F(700,48);x.fillText(lbl,cx,650);x.fillStyle="rgba(255,255,255,.85)";x.font=F(400,40);
     (ids||[]).filter(Boolean).forEach((id,i)=>x.fillText(pname(id),cx,720+i*56))};
@@ -695,8 +749,38 @@ $("manage").addEventListener("click",async e=>{const d=e.target.closest("[data-d
   if(gt){const p=players.get(gt.dataset.gt);if(p){savePlayer({...p,guest:!p.guest});render();toast(p.guest?p.name+" صار لاعب أساسي":p.name+" صار ضيف")}}
   if(d){const p=players.get(d.dataset.del);if(!p||!await askDel(p))return;savePlayer({...p,hidden:true});slots.forEach((x,i)=>{if(x===p.id)slots[i]=null});pool.delete(p.id);render();toast("انحذف "+p.name+"، وتقدر ترجعه من تحت")}
   if(rs){const p=players.get(rs.dataset.res);if(p){savePlayer({...p,hidden:false});render();toast("رجع "+p.name)}}});
-function render(){$("manage").hidden=tab!=="manage";if(tab==="manage"){["home","game","rank","hist"].forEach(k=>$(k).hidden=true);renderManage();return}
+function render(){const np=isAdmin()?[...games.values()].filter(g=>g.saved&&!g.quick&&!isOk(g)).length:0;$("pendDot").hidden=!np;$("pendDot").textContent=np;
+$("admin").hidden=tab!=="admin";if(tab==="admin"){["home","game","rank","hist","manage"].forEach(k=>$(k).hidden=true);renderAdmin();return}
+$("manage").hidden=tab!=="manage";if(tab==="manage"){["home","game","rank","hist"].forEach(k=>$(k).hidden=true);renderManage();return}
 $("home").hidden=tab!=="play"||view!=="home";$("game").hidden=tab!=="play"||view!=="game";$("rank").hidden=tab!=="rank";$("hist").hidden=tab!=="hist";if(tab==="hist")renderHist();else if(tab==="rank")renderRank();else if(view==="home")renderHome();else renderGame();if(!db)saveLocal()}
+
+/* ---------- admin page ---------- */
+const pinIn=(id,ph)=>`<input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="${ph}">`;
+function renderAdmin(){if($("admBody").contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+  const L=admins(),a=myAdmin(),np=[...games.values()].filter(g=>g.saved&&!g.quick&&!isOk(g)).length;let h="<h2>الإدارة</h2>";
+  if(!L.length)h+=`<p class="muted">ما فيه أدمن للحين. أول واحد يسجل هنا يصير الأدمن الرئيسي، وهو اللي يعتمد الصكات ويحذفها.</p><label for="aName">اسمك</label><input id="aName" maxlength="24" autocomplete="off"><label for="aPin">الرمز السري (٤ أرقام أو أكثر)</label>${pinIn("aPin","••••")}<label for="aPin2">أعد الرمز</label>${pinIn("aPin2","••••")}<div class="acts"><button class="pri" id="aSetup">اعتمدني أدمن رئيسي</button></div>`;
+  else if(!a)h+=`<p class="muted">الأدمن يعتمد الصكات الجديدة عشان تدخل التصنيف، وهو بس اللي يحذف من السجل.</p><label for="aPin">الرمز السري</label>${pinIn("aPin","••••")}<div class="acts"><button class="pri" id="aLogin">دخول</button></div>`;
+  else{h+=`<p>أنت داخل كأدمن: <b>${esc(a.name)}</b>${a.main?" (الرئيسي)":""}</p>${np?`<div class="acts"><button class="pri" id="aPend">اعتمد الصكات المعلقة (${np})</button></div>`:'<p class="muted">ما فيه صكات بانتظار الاعتماد.</p>'}
+    <h2 style="margin-top:18px">غيّر رمزك</h2>${pinIn("aNew","الرمز الجديد")}<div class="acts"><button class="ghost" id="aChg">غيّر الرمز</button></div>`;
+    if(a.main){const o=L.filter(x=>!x.main);h+=`<h2 style="margin-top:18px">الأدمن الثاني</h2>`+(o.length?o.map(x=>`<div class="line"><span>${esc(x.name)}</span><button type="button" class="ghost" data-rm="${esc(x.id)}">شيله</button></div>`).join(""):`<p class="muted">تقدر تضيف شخص واحد معك. يدخل برمزه الخاص.</p><label for="bName">اسمه</label><input id="bName" maxlength="24" autocomplete="off"><label for="bPin">رمزه السري</label>${pinIn("bPin","••••")}<div class="acts"><button class="ghost" id="aAdd">أضف أدمن</button></div>`)}
+    h+=`<div class="acts" style="margin-top:18px"><button class="ghost" id="aOut">خروج من الأدمن</button></div>`}
+  $("admBody").innerHTML=h}
+const okPin=p=>/^[0-9]{4,12}$/.test(p);
+$("admBtn").addEventListener("click",()=>setTab(tab==="admin"?"play":"admin"));$("admBack").addEventListener("click",()=>setTab("play"));
+$("admBody").addEventListener("click",async e=>{const t=e.target,v=id=>($(id)?.value||"").trim(),go=()=>{document.activeElement?.blur();render()};
+  if(!crypto?.subtle&&t.tagName==="BUTTON"){toast("المتصفح ما يدعم الرمز السري");return}
+  if(t.id==="aSetup"){if(admins().length)return;const n=v("aName"),p=v("aPin");if(!n){toast("اكتب اسمك");return}if(!okPin(p)){toast("الرمز لازم ٤ أرقام أو أكثر");return}if(p!==v("aPin2")){toast("الرمزين مو نفس بعض");return}
+    const ad=await mkAdmin(n,p,true);saveAdmins([ad]);localStorage.setItem(ADM_LS,JSON.stringify({id:ad.id,hash:ad.hash}));go();toast("صرت الأدمن الرئيسي")}
+  if(t.id==="aLogin"){const p=v("aPin");if(!p)return;t.disabled=true;for(const ad of admins()){if(await hashPin(p,ad.salt)===ad.hash){localStorage.setItem(ADM_LS,JSON.stringify({id:ad.id,hash:ad.hash}));go();toast("أهلاً "+ad.name);return}}t.disabled=false;toast("الرمز غلط")}
+  if(t.id==="aOut"){localStorage.removeItem(ADM_LS);go();toast("طلعت من الأدمن")}
+  if(t.id==="aPend")setTab("hist");
+  const a=myAdmin();if(!a)return;
+  if(t.id==="aChg"){const p=v("aNew");if(!okPin(p)){toast("الرمز لازم ٤ أرقام أو أكثر");return}const salt=uid()+uid(),hash=await hashPin(p,salt);
+    saveAdmins(admins().map(x=>x.id===a.id?{...x,salt,hash}:x));localStorage.setItem(ADM_LS,JSON.stringify({id:a.id,hash}));go();toast("تغيّر الرمز")}
+  if(t.id==="aAdd"&&a.main){const n=v("bName"),p=v("bPin");if(!n){toast("اكتب اسمه");return}if(!okPin(p)){toast("الرمز لازم ٤ أرقام أو أكثر");return}
+    for(const x of admins())if(await hashPin(p,x.salt)===x.hash){toast("اختر رمز ثاني");return}
+    saveAdmins([...admins().filter(x=>x.main),await mkAdmin(n,p,false)]);go();toast("انضاف "+n+" أدمن")}
+  const rm=t.closest("[data-rm]");if(rm&&a.main){if(!await ask("تشيل هذا الأدمن؟"))return;saveAdmins(admins().filter(x=>x.id!==rm.dataset.rm));go();toast("انشال")}});
 
 loadLocal();if(cur&&games.get(cur)?.status==="live")view="game";
 setSync("wait");render();connect();
